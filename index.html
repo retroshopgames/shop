@@ -1,0 +1,1705 @@
+<html lang="pt-br"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&amp;display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS GERAL --- */
+        :root {
+            --bg-main: #f8f9fa;
+            --text-dark: #1f2937;
+            --text-gray: #6b7280;
+            --white: #ffffff;
+            --accent: #2563eb;
+            --green: #10b981;
+            --red: #ef4444;
+            --dark: #111827;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-dark);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: var(--white);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        h1 { margin: 0; font-weight: 800; color: var(--text-dark); text-transform: uppercase; letter-spacing: -1px; font-size: 1.8rem; }
+        h1 span { color: var(--accent); }
+
+        /* --- MENU --- */
+.category-nav {
+            background: var(--white);
+            padding: 15px 0;
+            /* Removemos a rolagem e o white-space que forçava uma linha só */
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            margin-bottom: 30px;
+        }
+        
+        /* Aplicamos Flexbox no container interno para organizar os botões */
+        .category-nav .container {
+            display: flex;
+            flex-wrap: wrap;       /* O SEGREDO: Permite quebrar para a linha de baixo */
+            justify-content: center; /* Centraliza os botões */
+            gap: 10px;             /* Espaço entre os botões (cima/baixo/lados) */
+            padding: 0 10px;       /* Margem de segurança nas bordas da tela */
+        }
+
+        .cat-btn {
+            display: inline-block;
+            padding: 10px 18px;    /* Ajuste leve no tamanho */
+            /* Margin removida, agora o 'gap' do container cuida do espaço */
+            border-radius: 50px;
+            border: 1px solid #e5e7eb;
+            background: #f3f4f6;
+            color: var(--text-gray);
+            font-size: 0.85rem;    /* Fonte levemente menor para caber melhor no celular */
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            flex: 0 1 auto;        /* Garante flexibilidade sem esticar demais */
+        }
+        
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--dark);
+            color: var(--white);
+            border-color: var(--dark);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- ÁREAS EDITÁVEIS --- */
+        .editable-area {
+            border: 1px dashed transparent;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        body.admin-active .editable-area[contenteditable="true"]:hover {
+            border-color: var(--accent); background: #f0f9ff; cursor: text; padding: 2px 5px;
+        }
+
+        /* --- TOOLBAR --- */
+        .admin-toolbar {
+            position: absolute; 
+            top: 15px; 
+            left: 50%; 
+            transform: translateX(-50%);
+            display: flex; 
+            gap: 12px;
+            background: rgba(17, 24, 39, 0.9);
+            padding: 8px 15px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            z-index: 50; 
+            pointer-events: auto;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background: transparent; border: none; color: white;
+            font-size: 1.2rem; cursor: pointer;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .tool-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+        .tool-btn.danger { color: #fca5a5; }
+        .tool-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.2); margin: 0 5px; }
+
+
+        /* --- HOME HERO --- */
+        #home-view { display: block; }
+        
+        .hero-card {
+            display: flex;
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            border: 1px solid #e5e7eb;
+            /* Altura fixa aumentada para comportar a imagem vertical */
+            min-height: 800px; 
+            position: relative;
+        }
+
+        .hero-left { width: 60%; position: relative; background: #000; display:flex; flex-direction:column; }
+        .hero-main-img-wrapper { position: relative; flex-grow: 1; overflow: hidden; }
+        .hero-main-img-wrapper img { width: 100%; height: 100%; object-fit: cover; position:absolute; top:0; left:0; }
+
+        /* --- CORREÇÃO DE ALINHAMENTO --- */
+        .hero-right { 
+            width: 40%; 
+            padding: 40px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; /* Fixa conteúdo no topo */
+        }
+        
+        .hero-label { text-transform: uppercase; font-size: 0.8rem; font-weight: 600; color: var(--accent); letter-spacing: 2px; margin-bottom: 10px; }
+        
+        /* Preço Container */
+        .price-container { margin-bottom: 15px; }
+        
+        /* Preço Original (Riscado) */
+        .price-old { 
+            text-decoration: line-through; 
+            color: #9ca3af; 
+            font-size: 1.2rem; 
+            font-weight: 600;
+            margin-bottom: 0px;
+            display: block;
+        }
+
+        .hero-price { font-size: 2.5rem; font-weight: 800; color: var(--dark); margin: 0; line-height: 1.1; }
+        
+        /* --- DESCRIÇÃO EXPANSÍVEL --- */
+        .hero-desc { 
+            color: var(--text-gray); 
+            font-size: 1.1rem; 
+            line-height: 1.6; 
+            margin-bottom: 25px; 
+            white-space: pre-line; 
+            margin-top: 15px;
+            
+            /* TRUQUE PARA EMPURRAR O BOTÃO PARA BAIXO */
+            flex-grow: 1; 
+            overflow-y: auto; /* Cria barra de rolagem se o texto for gigante */
+            padding-right: 5px; /* Espaço para scrollbar não colar no texto */
+        }
+        
+        /* Estilização da scrollbar da descrição */
+        .hero-desc::-webkit-scrollbar { width: 6px; }
+        .hero-desc::-webkit-scrollbar-thumb { background-color: #e5e7eb; border-radius: 10px; }
+
+        .hero-btn-zap {
+            display: inline-block; background: var(--green); color: white;
+            padding: 15px 30px; border-radius: 50px; text-decoration: none; font-weight: 600; 
+            text-align: center; align-self: flex-start;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3); transition: 0.2s;
+            margin-top: auto; /* Segurança extra para fixar no fundo */
+            width: 100%; /* Botão largura total para ficar bonito */
+        }
+        .hero-btn-zap:hover { transform: scale(1.05); }
+
+        .itens-box {
+            background: var(--white); padding: 30px; border-radius: 16px;
+            border: 1px solid #e5e7eb; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 50px;
+        }
+        .itens-box h3 { margin-top:0; color: var(--dark); border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; display: inline-block;}
+        .itens-content { white-space: normal; color: var(--text-gray); line-height: 1.8; }
+		.itens-content p { margin: 0 0 10px 0; } /* Ajuste extra para parágrafos */
+
+        @media (max-width: 900px) {
+            .hero-card { flex-direction: column; }
+            .hero-left { width: 100%; height: 600px; } 
+            .hero-right { width: 100%; padding: 25px; height: auto; min-height: 500px; }
+            .hero-btn-zap { width: 100%; }
+        }
+
+        /* --- CARROSSEL SETAS --- */
+        .c-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.4); color: white; border: none;
+            padding: 0; cursor: pointer; border-radius: 50%;
+            width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+            transition: 0.2s; z-index: 20; font-size: 24px;
+        }
+        .c-btn:hover { background: rgba(0,0,0,0.8); }
+        .c-prev { left: 10px; }
+        .c-next { right: 10px; }
+
+        /* --- MINIATURAS (THUMBNAILS) --- */
+        .thumb-strip {
+            display: flex; gap: 8px; padding: 10px; background: #fff;
+            overflow-x: auto; border-top: 1px solid #eee;
+            scroll-behavior: smooth; 
+        }
+        .thumb-img {
+            width: 60px; height: 60px; object-fit: cover; border-radius: 6px;
+            cursor: pointer; opacity: 0.5; border: 2px solid transparent; flex-shrink: 0;
+            transition: 0.2s;
+        }
+        .thumb-img:hover { opacity: 0.8; }
+        .thumb-img.active { opacity: 1; border-color: var(--accent); }
+
+
+        /* --- LOJA GRID --- */
+        #store-view { display: none; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+
+        .card {
+            background: var(--white); border-radius: 16px; overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s; 
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;
+            position: relative; display: flex; flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        /* Dragging Style */
+        .card.dragging { 
+            opacity: 0.5; 
+            border: 2px dashed #2563eb; 
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        
+        body.admin-active .card:not(.card-add-new) { cursor: grab; }
+        body.admin-active .card:not(.card-add-new):active { cursor: grabbing; }
+
+        /* --- AJUSTE PROPORÇÃO CARD (3:4) --- */
+        .card-img-wrapper { 
+            width: 100%; 
+            aspect-ratio: 3 / 4; 
+            position: relative; 
+            background: #f3f4f6; 
+        }
+        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        .card-info { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+        .cat-tag { font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .card-title { margin: 0 0 15px 0; font-size: 1.1rem; font-weight: 600; color: var(--text-dark); line-height: 1.4; flex-grow: 1; }
+        .price-sm { font-size: 1.4rem; color: var(--accent); font-weight: 700; padding-top: 10px; border-top: 1px solid #f3f4f6; }
+
+        .card-add-new {
+            border: 2px dashed #ccc; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; cursor: pointer;
+            background: #f9fafb; 
+            min-height: 400px; 
+        }
+        .card-add-new:hover { border-color: var(--accent); background: #f0f9ff; }
+        .plus-icon { font-size: 3rem; color: #ccc; }
+        .card-add-new:hover .plus-icon { color: var(--accent); }
+
+        .card-del-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(239, 68, 68, 0.9); color: white; border: none;
+            width: 32px; height: 32px; border-radius: 50%;
+            cursor: pointer; z-index: 10; display: none;
+            align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        body.admin-active .card-del-btn { display: flex; }
+
+
+        /* --- MODAL --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 1000;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px); padding: 20px;
+        }
+        
+        .modal-content {
+            background: #fff; 
+            padding: 50px 25px 25px 25px; 
+            border-radius: 20px;
+            width: 100%; max-width: 700px; position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3); max-height: 95vh; overflow-y: auto;
+        }
+
+        /* --- DESCRIÇÃO PRESERVANDO QUEBRA DE LINHA --- */
+        #visualizarDesc {
+            line-height: 1.6; 
+            color: #555;
+            white-space: pre-line;
+        }
+
+        /* --- FUNDO BRANCO NO CARROSSEL --- */
+        #visualizarCarrossel { 
+            height: 450px;
+            border-radius: 12px; 
+            overflow: hidden; 
+            margin-bottom: 10px; 
+            position: relative; 
+            background: #fff;
+        }
+        #visualizarCarrossel img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        #visualizarCarrossel img.active { display: block; }
+
+        .btn-zap { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px; color: white; background: var(--green); text-decoration: none; text-align: center;}
+        
+        #adminCatSelect { display: none; width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--accent); border-radius: 5px; background: #f0f9ff; }
+
+        /* --- BOTÃO FLUTUANTE DE DOWNLOAD --- */
+        .download-float { 
+            display: none; position: fixed; bottom: 30px; right: 30px; 
+            background: var(--dark); color: white; padding: 12px 24px; border-radius: 50px; border: none; 
+            cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
+            z-index: 999; font-weight: 600; animation: pulse 2s infinite;
+        }
+        body.admin-active .download-float { display: block; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        /* Notificação Undo/Redo */
+        #undo-toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 20px;
+            border-radius: 30px; z-index: 2000; font-size: 0.9rem;
+            display: none;
+        }
+
+    </style>
+</head>
+<body class="">
+
+<header>
+    <h1>RETRO<span>COLLECTION</span></h1>
+</header>
+
+<nav class="category-nav">
+    <div class="container" style="padding:0;">
+        <button class="cat-btn active" onclick="navegar('home', this)">Coleção Completa</button>
+        <button class="cat-btn" onclick="navegar('nintendo_console', this)">Consoles Nintendo</button>
+        <button class="cat-btn" onclick="navegar('nintendo_portatil', this)">Portáteis Nintendo</button>
+        <button class="cat-btn" onclick="navegar('sony_console', this)">Consoles Sony</button>
+        <button class="cat-btn" onclick="navegar('sony_portatil', this)">Portáteis Sony</button>
+        <button class="cat-btn" onclick="navegar('outros', this)">Outros</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div id="home-view" style="display: block;">
+        <div class="hero-card">
+            <div class="hero-left">
+                <div class="hero-main-img-wrapper">
+                    <img id="home-img-display" src="https://lh3.googleusercontent.com/d/1b3ZqlEooO2YkcBp7FAm-qzVcdnRYFDGK" alt="Coleção">
+                    
+                    <div id="home-admin-controls" class="admin-toolbar" style="display: flex;">
+                        <button class="tool-btn" onclick="moverSlideHomePos(-1)">⬅️</button>
+                        <button class="tool-btn" onclick="moverSlideHomePos(1)">➡️</button>
+                        <div class="tool-sep"></div>
+                        <button class="tool-btn" onclick="trocarImagemHome()">🖼️</button>
+                        <button class="tool-btn" onclick="adicionarSlideHome()">➕</button>
+                        <div class="tool-sep"></div>
+                        <button class="tool-btn danger" onclick="removerSlideHome()">🗑️</button>
+                    </div>
+
+                    <button class="c-btn c-prev" onclick="mudarSlideHome(-1)">❮</button>
+                    <button class="c-btn c-next" onclick="mudarSlideHome(1)">❯</button>
+                </div>
+                
+                <div id="home-thumb-strip" class="thumb-strip"><img class="thumb-img active" src="https://lh3.googleusercontent.com/d/1b3ZqlEooO2YkcBp7FAm-qzVcdnRYFDGK"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1AWBC3DHK1dJMR93Q1uQHonfqAlYa5jJk"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1ikpOJWnVrq2vCc28-V45O89pM2NOz7n3"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1DDLYKYrXEhPTeKmwRqjacg2FTEuuEw1r"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1asZtlPSNiuKCKacRF60T9Ktc_4TjO1VH"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1ozJGJYCKrdWwy1JfG-V3WbuRe1sAcqma"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1SLGWEI1BpVi5em9O2IOkB6C9tS_6DM20"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1vJs9e8VxVSNxS6pMwC6yiWwvAQG12EJk"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/18VVSTGvAGmGYqVLnb2-rxE8UYqrUVWn1"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1fgG3I__S70SLANTdrQs5rw-SwUIKey3C"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1ZOBPfLMZA_EIuZVwjn0-yv5l8uONXqvP"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1ePS9VNRdGq5P7LDQXPe55WNqGcBYH8Zf"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1lcX0jIMkZ1BblsVu-z1G5OtI8a6k_y5z"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1BnAr8M-RyWXXQvk_TRgkdtfZgfh3tt3X"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1uPh0a4EMgyYmUJVtIr3RS47KdqFwlBsT"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1nNk-hERcWQXYBr1KSi7AV7y4vC3WvNsW"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1CqEfSyOO3lQloJeVdacd6r-Buqe-2qvc"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1KWtrf7eHGsHv_xJL-su6fo8u4Gf9SpdA"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1uWqeUK3dlFhe2YfoIpJDSt3GwP98CV-3"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1nSMq3DzJeUKKo0HRGd5mTvudPkySQPWQ"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1RsX-bBFYoO7Pu0ZqiX_IsXg-4QF8RBEp"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/15ASGoQEqy37_0vsmEWjJLsR318luvGmL"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1BMXc6liyVoW82uJVO0TSXR-xQRx_eYQH"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1KQu2DpLKnVHMLm07PjL7-5HSOuAfbkGn"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1SjKNNktAklQl5JpukAfnNuP1DjD9BTHU"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1s054v2b1FpnpBRaOrE4UAsSDRziYiqdB"></div>
+            </div>
+
+            <div class="hero-right">
+                <span class="hero-label">Minha Coleção</span>
+                
+                <div class="price-container">
+                    <div class="price-old">
+                        R$ <span id="home-old-price-txt" class="editable-area">15.200,00</span>
+                    </div>
+                    <div class="hero-price">
+                        R$ <span id="home-price-txt" class="editable-area">10.000,00</span>
+                    </div>
+                </div>
+
+                <div id="home-desc-txt" class="hero-desc editable-area">Coleção com vários consoles e portáteis da Nintendo e Sony. Os mais antigos foram restaurados e customizados para uma melhor experiência, enquanto os mais novos estão originais.</div>
+                <a id="btnZapHome" href="https://wa.me/5551992323256?text=Ol%C3%A1!%20Tenho%20interesse%20na%20cole%C3%A7%C3%A3o%20completa%20listada%20por%20R%24%2010.000%2C00" target="_blank" class="hero-btn-zap">💬 Comprar Coleção</a>
+                <p id="admin-tip" style="display: block; color: rgb(204, 204, 204); font-size: 0.8em; margin-top: 20px;">
+                    🔧 MODO ADMIN ATIVO: Ctrl+Z para Desfazer / Ctrl+Y para Refazer
+                </p>
+            </div>
+        </div>
+
+        <div class="itens-box">
+            <h3>📦 Itens Inclusos na Coleção</h3>
+            <div id="home-itens-txt" class="itens-content editable-area"><p class="MsoNormal"><b>Consoles Nintendo:<o:p></o:p></b></p>&nbsp;- Nintendo, 2 controles, fonte, cabo de vídeo, everdrive<div>- Super Nintendo, 2 controles, fonte, cabo de vídeo, everdrive</div><div>- Nintendo 64, 2 controles, fonte, cabo de vídeo, everdrive</div><div><br></div><div><p class="MsoNormal"><b>Portáteis Nintendo:<o:p></o:p></b></p></div><div>- Game Boy IPS</div><div>- Game Boy Color IPS</div><div>- Everdrive Game Boy/Game Boy Color</div><div>- Game Boy Advance IPS</div><div>- Game Boy Advance SP, carregador</div><div>- Cartuchos de combo de jogos de Game Boy Advance/Game Boy Advance SP</div><div>- Nintendo DS Lite, carregador</div><div>- Nintendo DSi, carregador</div><div>- Nintendo 3DS, carregador</div><div>- R4 para DS Lite, DSi, 3DS</div><div><br></div><div><p class="MsoNormal"><b>Consoles Sony:<o:p></o:p></b></p></div><div>- Playstation 1, 2 controles, 2 memory cards, fonte, cabo de video, pacote de jogos repro</div><div>- Playstation 2, 2 controles, 2 memory cards, fonte, cabo de vídeo, pacote de jogos repro</div><div>- Pacote de jogos originais de PS3</div><div><br></div><div><p class="MsoNormal"><b>Portáteis Sony:<o:p></o:p></b></p></div><div>- PSP 3000</div><div>- PSP Go</div><div><br></div><div><p class="MsoNormal"><b>Outros:<o:p></o:p></b></p></div><div>- Mega Man PET</div></div>
+        </div>
+    </div>
+
+    <div id="store-view" style="display: none;">
+        <div id="product-grid" class="grid"><div class="card card-add-new" draggable="false"><span class="plus-icon">➕</span><span style="font-weight:bold; color:#ccc;">NOVO</span></div><div class="card" data-id="1768691068597" draggable="true">
+                <div class="card-img-wrapper" onclick="abrirModalProduto(1768691068597)">
+                    <img src="https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(1768691068597)">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">Sony Console</span>
+                    <h3 class="card-title editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691068597, 'titulo', this.innerText)" onclick="event.stopPropagation()">Playstation 1</h3>
+                    <div class="price-sm editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691068597, 'preco', this.innerText)" onclick="event.stopPropagation()">R$ 900,00</div>
+                </div>
+            </div><div class="card" data-id="1768691142141" draggable="true">
+                <div class="card-img-wrapper" onclick="abrirModalProduto(1768691142141)">
+                    <img src="https://lh3.googleusercontent.com/d/1RsX-bBFYoO7Pu0ZqiX_IsXg-4QF8RBEp" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(1768691142141)">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">Sony Console</span>
+                    <h3 class="card-title editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691142141, 'titulo', this.innerText)" onclick="event.stopPropagation()">Playstation 2</h3>
+                    <div class="price-sm editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691142141, 'preco', this.innerText)" onclick="event.stopPropagation()">R$ 800,00</div>
+                </div>
+            </div><div class="card" data-id="1768691192544" draggable="true">
+                <div class="card-img-wrapper" onclick="abrirModalProduto(1768691192544)">
+                    <img src="https://lh3.googleusercontent.com/d/1nSMq3DzJeUKKo0HRGd5mTvudPkySQPWQ" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(1768691192544)">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">Sony Console</span>
+                    <h3 class="card-title editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691192544, 'titulo', this.innerText)" onclick="event.stopPropagation()">Jogos de PS1</h3>
+                    <div class="price-sm editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691192544, 'preco', this.innerText)" onclick="event.stopPropagation()">R$ 350,00</div>
+                </div>
+            </div><div class="card" data-id="1768691404853" draggable="true">
+                <div class="card-img-wrapper" onclick="abrirModalProduto(1768691404853)">
+                    <img src="https://lh3.googleusercontent.com/d/15ASGoQEqy37_0vsmEWjJLsR318luvGmL" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(1768691404853)">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">Sony Console</span>
+                    <h3 class="card-title editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691404853, 'titulo', this.innerText)" onclick="event.stopPropagation()">Jogos de PS2</h3>
+                    <div class="price-sm editable-area" onfocus="saveState()" onblur="atualizarProduto(1768691404853, 'preco', this.innerText)" onclick="event.stopPropagation()">R$ 300,00</div>
+                </div>
+            </div><div class="card" data-id="1768700472095" draggable="true">
+                <div class="card-img-wrapper" onclick="abrirModalProduto(1768700472095)">
+                    <img src="https://lh3.googleusercontent.com/d/1BMXc6liyVoW82uJVO0TSXR-xQRx_eYQH" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(1768700472095)">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">Sony Console</span>
+                    <h3 class="card-title editable-area" onfocus="saveState()" onblur="atualizarProduto(1768700472095, 'titulo', this.innerText)" onclick="event.stopPropagation()">Jogos de PS3</h3>
+                    <div class="price-sm editable-area" onfocus="saveState()" onblur="atualizarProduto(1768700472095, 'preco', this.innerText)" onclick="event.stopPropagation()">R$ 350,00</div>
+                </div>
+            </div></div>
+    </div>
+
+</div>
+
+<div id="visualizarModal" class="modal" onclick="fecharQualquerModal(event)" style="display: none;">
+    <div class="modal-content">
+        <span class="close" style="position:absolute; right:15px; top:15px; font-size:24px; cursor:pointer; font-weight:bold; z-index:100; background:#f0f0f0; width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center;" onclick="fecharModais()">✕</span>
+        
+        <div id="visualizarCarrossel"><img src="https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ"><img src="https://lh3.googleusercontent.com/d/1wbQnT6iNWCVkLtRXzMV2kQYuiYg0kFPC"><img src="https://lh3.googleusercontent.com/d/1AcyY5t5r_jkUJu8NtqrTfGoCzmc4bcBg"><img src="https://lh3.googleusercontent.com/d/1Na1KJIBrazB960HAgVOgsBQMFeLCgnzh"><img src="https://lh3.googleusercontent.com/d/1TFcfBjeKxtncQ1B6d09msD_N0-qYrI91"><img src="https://lh3.googleusercontent.com/d/1uT_DkDswDVcPC-30eCJm345gUbt69QL5"><img src="https://lh3.googleusercontent.com/d/1LYpWR2ren7BXg6uKnKep4wIw3Qu87Of3"><img src="https://lh3.googleusercontent.com/d/1niSU1_koV1fkqFEHDpeamA0wjSAVxqkn"><img src="https://lh3.googleusercontent.com/d/18tKI66obWwagryRAgLU6P66r8kY75rWL"><img src="https://lh3.googleusercontent.com/d/1wWrOhFH_u9dj9e6D47vC59uJMR0G-pOe"><img src="https://lh3.googleusercontent.com/d/1X08Aj6CLxYMnI9RuNzDnHF4wtEVY70i8"><img src="https://lh3.googleusercontent.com/d/14UVCKzVYIOaKfbrZ03hUeDWF4sVgV1EP"><img src="https://lh3.googleusercontent.com/d/166ihNHFsG356UkppiMJnzv2fe4tJJxNg"><img src="https://lh3.googleusercontent.com/d/1C95FHzemnSqb0MFki4D_hLCiTHaAVOqg"><img src="https://lh3.googleusercontent.com/d/1TMMx-IKG7PPK3WXqnw1HvB9HzcUCFvRY"><img src="https://lh3.googleusercontent.com/d/1j2GnQvXPXpdPPiqtYF4MlLgMh0BFrIaO" class="active"><img src="https://lh3.googleusercontent.com/d/1Bb5qqf3YGCEG6lsABOGsvzzUireppddD"><img src="https://lh3.googleusercontent.com/d/1bL1nFtsN029yPZCmBiKzSRg1NqnDcaS0"><img src="https://lh3.googleusercontent.com/d/1kCWG9BYy_MYY6ry6P2QTX3JAZt7HxLPB"><img src="https://lh3.googleusercontent.com/d/1ocMGZLOYBOXZNCX0wB0PblLCMbjlg-hk"></div>
+        
+        <div id="modal-thumb-strip" class="thumb-strip" style="margin-bottom:20px;"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1wbQnT6iNWCVkLtRXzMV2kQYuiYg0kFPC"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1AcyY5t5r_jkUJu8NtqrTfGoCzmc4bcBg"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1Na1KJIBrazB960HAgVOgsBQMFeLCgnzh"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1TFcfBjeKxtncQ1B6d09msD_N0-qYrI91"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1uT_DkDswDVcPC-30eCJm345gUbt69QL5"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1LYpWR2ren7BXg6uKnKep4wIw3Qu87Of3"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1niSU1_koV1fkqFEHDpeamA0wjSAVxqkn"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/18tKI66obWwagryRAgLU6P66r8kY75rWL"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1wWrOhFH_u9dj9e6D47vC59uJMR0G-pOe"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1X08Aj6CLxYMnI9RuNzDnHF4wtEVY70i8"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/14UVCKzVYIOaKfbrZ03hUeDWF4sVgV1EP"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/166ihNHFsG356UkppiMJnzv2fe4tJJxNg"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1C95FHzemnSqb0MFki4D_hLCiTHaAVOqg"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1TMMx-IKG7PPK3WXqnw1HvB9HzcUCFvRY"><img class="thumb-img active" src="https://lh3.googleusercontent.com/d/1j2GnQvXPXpdPPiqtYF4MlLgMh0BFrIaO"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1Bb5qqf3YGCEG6lsABOGsvzzUireppddD"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1bL1nFtsN029yPZCmBiKzSRg1NqnDcaS0"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1kCWG9BYy_MYY6ry6P2QTX3JAZt7HxLPB"><img class="thumb-img " src="https://lh3.googleusercontent.com/d/1ocMGZLOYBOXZNCX0wB0PblLCMbjlg-hk"></div>
+
+        <div id="modal-admin-overlay" class="admin-toolbar" style="display: none;">
+             <button class="tool-btn" onclick="modalMoverImg(-1)">⬅️</button>
+             <button class="tool-btn" onclick="modalMoverImg(1)">➡️</button>
+             <div class="tool-sep"></div>
+             <button class="tool-btn" onclick="modalTrocarImg()">🖼️</button>
+             <button class="tool-btn" onclick="modalAddImg()">➕</button>
+             <div class="tool-sep"></div>
+             <button class="tool-btn danger" onclick="modalDelImg()">🗑️</button>
+        </div>
+
+        <button id="modal-prev-btn" class="c-btn c-prev" style="top: 225px; display: flex;" onclick="mudarSlideModal(-1)">❮</button>
+        <button id="modal-next-btn" class="c-btn c-next" style="top: 225px; display: flex;" onclick="mudarSlideModal(1)">❯</button>
+
+        <span id="visualizarCat" class="cat-tag" style="color: var(--accent); font-size: 0.9em; display: inline-block;">Sony Console</span>
+        <select id="adminCatSelect" onchange="salvarCatModal(this.value)" style="display: none;">
+            <option value="nintendo_console">Nintendo Console</option>
+            <option value="nintendo_portatil">Nintendo Portátil</option>
+            <option value="sony_console">Sony Console</option>
+            <option value="sony_portatil">Sony Portátil</option>
+            <option value="outros">Outros</option>
+        </select>
+
+        <h2 id="visualizarTitulo" style="margin-top:0;" class="editable-area">Playstation 1</h2>
+        <div id="visualizarPreco" style="font-size:1.5rem; font-weight:bold; color:var(--accent); margin-bottom:10px;" class="editable-area">R$ 700,00</div>
+        <p id="visualizarDesc" class="editable-area">Console original<br><br>- Funcionando 100%<br>- Leitor bom<br>- Desbloqueado<br>- Carcaça original<br>- Higienizado<br>- Contatos limpos<br>- Controles, memory cards, cabo de vídeo e fonte originais</p>
+        
+        <a id="btnZapModal" href="https://wa.me/5551992323256?text=Interesse%3A%20Playstation%201" target="_blank" class="btn-zap">💬 Comprar no WhatsApp</a>
+    </div>
+</div>
+
+<button class="download-float" onclick="baixarAtualizacao()">💾 SALVAR SITE</button>
+<div id="undo-toast" style="display: none;">Refeito ↪️</div>
+
+<script>
+    const WHATSAPP_NUM = "5551992323256"; 
+    
+    /* DB_HOME_START */
+    var colecaoDados = {
+    "precoTotal": "10.000,00",
+    "precoOriginal": "15.200,00",
+    "itensInclusos": "<p class=\"MsoNormal\"><b>Consoles Nintendo:<o:p></o:p></b></p>&nbsp;- Nintendo, 2 controles, fonte, cabo de vídeo, everdrive<div>- Super Nintendo, 2 controles, fonte, cabo de vídeo, everdrive</div><div>- Nintendo 64, 2 controles, fonte, cabo de vídeo, everdrive</div><div><br></div><div><p class=\"MsoNormal\"><b>Portáteis Nintendo:<o:p></o:p></b></p></div><div>- Game Boy IPS</div><div>- Game Boy Color IPS</div><div>- Everdrive Game Boy/Game Boy Color</div><div>- Game Boy Advance IPS</div><div>- Game Boy Advance SP, carregador</div><div>- Cartuchos de combo de jogos de Game Boy Advance/Game Boy Advance SP</div><div>- Nintendo DS Lite, carregador</div><div>- Nintendo DSi, carregador</div><div>- Nintendo 3DS, carregador</div><div>- R4 para DS Lite, DSi, 3DS</div><div><br></div><div><p class=\"MsoNormal\"><b>Consoles Sony:<o:p></o:p></b></p></div><div>- Playstation 1, 2 controles, 2 memory cards, fonte, cabo de video, pacote de jogos repro</div><div>- Playstation 2, 2 controles, 2 memory cards, fonte, cabo de vídeo, pacote de jogos repro</div><div>- Pacote de jogos originais de PS3</div><div><br></div><div><p class=\"MsoNormal\"><b>Portáteis Sony:<o:p></o:p></b></p></div><div>- PSP 3000</div><div>- PSP Go</div><div><br></div><div><p class=\"MsoNormal\"><b>Outros:<o:p></o:p></b></p></div><div>- Mega Man PET</div>",
+    "slides": [
+        {
+            "img": "https://lh3.googleusercontent.com/d/1b3ZqlEooO2YkcBp7FAm-qzVcdnRYFDGK",
+            "desc": "Coleção com vários consoles e portáteis da Nintendo e Sony. Os mais antigos foram restaurados e customizados para uma melhor experiência, enquanto os mais novos estão originais."
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1AWBC3DHK1dJMR93Q1uQHonfqAlYa5jJk",
+            "desc": "Coleção com vários consoles e portáteis da Nintendo e Sony. Os mais antigos foram restaurados e customizados para uma melhor experiência, enquanto os mais novos estão originais."
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1ikpOJWnVrq2vCc28-V45O89pM2NOz7n3",
+            "desc": "Coleção com vários consoles e portáteis da Nintendo e Sony. Os mais antigos foram restaurados e customizados para uma melhor experiência, enquanto os mais novos estão originais."
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1DDLYKYrXEhPTeKmwRqjacg2FTEuuEw1r",
+            "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles, cabo de vídeo e fonte paralelos"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1asZtlPSNiuKCKacRF60T9Ktc_4TjO1VH",
+            "desc": "Acompanha cartão SD de 8 GB"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1ozJGJYCKrdWwy1JfG-V3WbuRe1sAcqma",
+            "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original pintada\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles e fonte bivolt originais"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1SLGWEI1BpVi5em9O2IOkB6C9tS_6DM20",
+            "desc": "Acompanha cartão SD de 8 GB"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1vJs9e8VxVSNxS6pMwC6yiWwvAQG12EJk",
+            "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles originais com analógicos novos zerados\n- Fonte original bivolt"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/18VVSTGvAGmGYqVLnb2-rxE8UYqrUVWn1",
+            "desc": "Acompanha cartão SD de 16 GB"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1fgG3I__S70SLANTdrQs5rw-SwUIKey3C",
+            "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro/colorido\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1ZOBPfLMZA_EIuZVwjn0-yv5l8uONXqvP",
+            "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1ePS9VNRdGq5P7LDQXPe55WNqGcBYH8Zf",
+            "desc": "Roda jogos de Game Boy e Game Boy Color, acompanha cartão SD de 8 GB\n\nCompatível com Game Boy, Game Boy Color, Game Boy Pocket, Game Boy Light, Game Boy Advance e Game Boy Advance SP"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1lcX0jIMkZ1BblsVu-z1G5OtI8a6k_y5z",
+            "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1BnAr8M-RyWXXQvk_TRgkdtfZgfh3tt3X",
+            "desc": "Console restaurado mantendo o hardware original\n\n- Funcionando 100%\n- Display original modelo AGS-101\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1uPh0a4EMgyYmUJVtIr3RS47KdqFwlBsT",
+            "desc": "Pacote com 6 cartuchos de Game Boy Advance, cada um acompanha cerca de 20-30 jogos que funcionam perfeitamente, ao contrario dos everdrives que apresentam desempenho ruim.\n\nCompatível com Game Boy Advance, Game Boy Advance SP, Nintendo DS Lite\n\nConfira a lista de jogos na sessão portáteis nintendo."
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1nNk-hERcWQXYBr1KSi7AV7y4vC3WvNsW",
+            "desc": "Console original\n\n- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1CqEfSyOO3lQloJeVdacd6r-Buqe-2qvc",
+            "desc": "Console original\n\n- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1KWtrf7eHGsHv_xJL-su6fo8u4Gf9SpdA",
+            "desc": "Roda jogos de Nintendo DS e DSi, acompanha cartão SD de 4 GB\n\nCompatível com Nintendo DS, DS Lite, DSi, 3DS e 2DS"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1uWqeUK3dlFhe2YfoIpJDSt3GwP98CV-3",
+            "desc": "- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v\n- Console desbloqueado com cartão SD de 16 GB"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ",
+            "desc": "Console original\n\n- Funcionando 100%\n- Leitor bom\n- Desbloqueado\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Controles, memory cards, cabo de vídeo e fonte originais"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1nSMq3DzJeUKKo0HRGd5mTvudPkySQPWQ",
+            "desc": "Pacote de 43 jogos repro de playstation 1, gravados em midia printable, pode ser impresso a arteoriginal dos cds para ficar semelhante aos originais.\n\nConfira a lista de jogos na sessão consoles Sony"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1RsX-bBFYoO7Pu0ZqiX_IsXg-4QF8RBEp",
+            "desc": "Console original\n\n- Funcionando 100%\n- Leitor bom\n- Desbloqueado e com OPL\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles, memory cards, cabo de vídeo e fonte originais\n- Acompanha 3 pendrives de 64 gigas com jogos"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/15ASGoQEqy37_0vsmEWjJLsR318luvGmL",
+            "desc": "Pacote de 37 jogos repro de playstation 2, gravados em midia printable, pode ser impresso a arte original dos dvd's para ficar semelhante aos originais.\n\n\nConfira a lista de jogos na sessão consoles Sony"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1BMXc6liyVoW82uJVO0TSXR-xQRx_eYQH",
+            "desc": "Pacote de 9 jogos originais de playstation 3. Os jogos estão em estado de novo e acompnham manuais.\n\nLista de Jogos:\n\n1. Dead Island\n2. Gran Turismo 5 Prologue\n3. Gran Turismo 6\n4. Grand Theft Auto IV\n5. Grand Theft Auto V\n6. MotorStorm\n7. Resident Evil 5\n8. Skate 3\n9. Sonic The Hedgehog"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1KQu2DpLKnVHMLm07PjL7-5HSOuAfbkGn",
+            "desc": "Console restaurado mantendo o hardware original\n\n- Funcionando\n- Display apresenta uma linha de pixel queimado\n- Sem bateria\n- Carcaça nova\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original bivolt\n- Console desbloqueado com cartão SD de 64 GB"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1SjKNNktAklQl5JpukAfnNuP1DjD9BTHU",
+            "desc": "Console original\n\n- Funcionando 100%\n- Display original\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original bivolt\n- Console desbloqueado"
+        },
+        {
+            "img": "https://lh3.googleusercontent.com/d/1s054v2b1FpnpBRaOrE4UAsSDRziYiqdB",
+            "desc": "Aparelho em bom estado, carcaça está impecável, acompanha 8 chips únicos. A pelicula polarizadora precisa ser trocada, escureceu com o tempo."
+        }
+    ]
+};
+    /* DB_HOME_END */
+
+    /* DB_PROD_START */
+    var produtos = [
+    {
+        "id": 1768691068597,
+        "cat": "sony_console",
+        "titulo": "Playstation 1",
+        "preco": "900,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Leitor bom\n- Desbloqueado\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Controles, memory cards, cabo de vídeo e fonte originais",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1wCI_bVnd7EA4ja4hDzL-chTGMIlM-bjJ",
+            "https://lh3.googleusercontent.com/d/1wbQnT6iNWCVkLtRXzMV2kQYuiYg0kFPC",
+            "https://lh3.googleusercontent.com/d/1AcyY5t5r_jkUJu8NtqrTfGoCzmc4bcBg",
+            "https://lh3.googleusercontent.com/d/1Na1KJIBrazB960HAgVOgsBQMFeLCgnzh",
+            "https://lh3.googleusercontent.com/d/1TFcfBjeKxtncQ1B6d09msD_N0-qYrI91",
+            "https://lh3.googleusercontent.com/d/1uT_DkDswDVcPC-30eCJm345gUbt69QL5",
+            "https://lh3.googleusercontent.com/d/1LYpWR2ren7BXg6uKnKep4wIw3Qu87Of3",
+            "https://lh3.googleusercontent.com/d/1niSU1_koV1fkqFEHDpeamA0wjSAVxqkn",
+            "https://lh3.googleusercontent.com/d/18tKI66obWwagryRAgLU6P66r8kY75rWL",
+            "https://lh3.googleusercontent.com/d/1wWrOhFH_u9dj9e6D47vC59uJMR0G-pOe",
+            "https://lh3.googleusercontent.com/d/1X08Aj6CLxYMnI9RuNzDnHF4wtEVY70i8",
+            "https://lh3.googleusercontent.com/d/14UVCKzVYIOaKfbrZ03hUeDWF4sVgV1EP",
+            "https://lh3.googleusercontent.com/d/166ihNHFsG356UkppiMJnzv2fe4tJJxNg",
+            "https://lh3.googleusercontent.com/d/1C95FHzemnSqb0MFki4D_hLCiTHaAVOqg",
+            "https://lh3.googleusercontent.com/d/1TMMx-IKG7PPK3WXqnw1HvB9HzcUCFvRY",
+            "https://lh3.googleusercontent.com/d/1j2GnQvXPXpdPPiqtYF4MlLgMh0BFrIaO",
+            "https://lh3.googleusercontent.com/d/1Bb5qqf3YGCEG6lsABOGsvzzUireppddD",
+            "https://lh3.googleusercontent.com/d/1bL1nFtsN029yPZCmBiKzSRg1NqnDcaS0",
+            "https://lh3.googleusercontent.com/d/1kCWG9BYy_MYY6ry6P2QTX3JAZt7HxLPB",
+            "https://lh3.googleusercontent.com/d/1ocMGZLOYBOXZNCX0wB0PblLCMbjlg-hk"
+        ]
+    },
+    {
+        "id": 1768691142141,
+        "cat": "sony_console",
+        "titulo": "Playstation 2",
+        "preco": "800,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Leitor bom\n- Desbloqueado e com OPL\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles, memory cards, cabo de vídeo e fonte originais\n- Acompanha 3 pendrives de 64 gigas com jogos",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1RsX-bBFYoO7Pu0ZqiX_IsXg-4QF8RBEp",
+            "https://lh3.googleusercontent.com/d/1xR-zkoA1VGQ5ZkGtiWUX0jed97ZwqFOa",
+            "https://lh3.googleusercontent.com/d/1ErMCnJj0-uvixwq4GMkLWAlnkCecn-Wc",
+            "https://lh3.googleusercontent.com/d/1YlQwrCNFbi4haX6eKoUfZ8ZoyZ3f7I90",
+            "https://lh3.googleusercontent.com/d/1P-Y-ErxZUEsGD4E5TQVfymm10-Ib3KaO",
+            "https://lh3.googleusercontent.com/d/1yEM4OHS_Z3O-Edb7YgggXk91t41rkFeb",
+            "https://lh3.googleusercontent.com/d/1QIHrN8uDY7_EdPu2En3dn0JDI_CIltac",
+            "https://lh3.googleusercontent.com/d/1FewKPcTT34_OtCYkDRXfujNmhwk5w2NV",
+            "https://lh3.googleusercontent.com/d/1jvsWwJtv2D1JriwPBGtxyoWE5psUaECt",
+            "https://lh3.googleusercontent.com/d/1tGfYjOYx5q4eza4R_RkBYcS5Ow1jhUad",
+            "https://lh3.googleusercontent.com/d/1IYlqgYPENEgmnCCUVnhGD_GzJ5cfFJKJ",
+            "https://lh3.googleusercontent.com/d/1D8hTfVT-PCoRR2uF3qJEKQrE85c4HY1O",
+            "https://lh3.googleusercontent.com/d/1SGIJv6PkmMp7Hn8R3yszSwaKtGuZ570Y",
+            "https://lh3.googleusercontent.com/d/1VwMooJgpND35d9tcyEzeFmmqxFXWSCP5",
+            "https://lh3.googleusercontent.com/d/1EJda-U3HoexrI8RGIKZ0JpYfwna22BzG",
+            "https://lh3.googleusercontent.com/d/10EbATXC44biaDntASlfKWSqxJtle3lq-",
+            "https://lh3.googleusercontent.com/d/1xBhh0OWV3PrIwWhv62mN8hSndwR-0PLU",
+            "https://lh3.googleusercontent.com/d/1uKcrGxQW3RHSumKiCLKDgiSoUo6nIR0N",
+            "https://lh3.googleusercontent.com/d/1k0rEe9SSDEVFnvgPElaY9K0-U9iNp_gP"
+        ]
+    },
+    {
+        "id": 1768691192544,
+        "cat": "sony_console",
+        "titulo": "Jogos de PS1",
+        "preco": "350,00",
+        "desc": "Pacote de 43 jogos repro de playstation 1, gravados em midia printable, pode ser impresso a arteoriginal dos cds para ficar semelhante aos originais.\n\nLista de Jogos:\n\n1. 007 Racing\n2. 007 The World is not Enough\n3. 007 Tomorrow Never Dies\n4. Driver You Are The Wheelman\n5. Driver 2 The Wheelman is Back\n6. Crash Bandicoot\n7. Crash Brandicoot 2 Cortex Strikes Back\n8. Crash Bandicoot 3 Warped\n9. Crash Team Racing\n10. Gran Turismo\n11. Gran Turismo 2\n12. Grand Theft Auto\n13. Grand Theft Auto 2\n14. Harry Potter and the Cahmber of Secrets\n15. Harry Potter and the Chamber of Secrets\n16. Medal of Honor\n17. Medal of Honor Undeground\n18. Mega Man 8\n19. Mega Max X4\n20. Mega Max X5\n21. Mega Max X6\n22. Metal Slug X\n23. Mortal Kombat Mythologies Sub-Zero\n24. Mortal Kombat 4\n25. Resident Evil\n26. Resident Evil 2\n27. Resident Evil 3 Nemesis\n28. Silent Hill\n29. Spider-Man\n30. Spider-Man 2\n31. SpongeBob SquarePants\n32. Tomb Raider\n33. Tomb Raider II\n34. Tomb Raider III\n35. Tomb Raider The Last Revelantions\n36. Tomb Raider Chronics\n37. Tony Hawk's Pro Skater\n38. Tony Hawk's Pro Skater 2\n39. Tony Hawk's Pro Skater 3\n40. Tony Hawk's Pro Skater 4\n41. Toy Story 2 Buzz Lightyear\n42. X-Men Mutant Academy\n43. X-Men Mutant Academy 2",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1nSMq3DzJeUKKo0HRGd5mTvudPkySQPWQ",
+            "https://lh3.googleusercontent.com/d/1L2MX-Qn6f1sTsvkbxsl5pOKh9psGeVyg",
+            "https://lh3.googleusercontent.com/d/1umRP4JS_FYsPn49PRzbd8dAn_x7t9b_8",
+            "https://lh3.googleusercontent.com/d/1BfHPO0peqpVLvejAlbAPP7T7yFNhZDWK",
+            "https://lh3.googleusercontent.com/d/1mmLPESRlq8LAEv1148ymkBP6LlXrtEPn",
+            "https://lh3.googleusercontent.com/d/1LDBLpQiU7TD04x5YVm40Bd6tu8FWO0f3",
+            "https://lh3.googleusercontent.com/d/1_zQWCx1fqvwdjzwSFmtVdlpBTYFKqgfA",
+            "https://lh3.googleusercontent.com/d/1xXWqVbokN1EnOSGGS4p4YGAmEDTU_w08",
+            "https://lh3.googleusercontent.com/d/1kYRrR9Vk_s1Na7qo1pYnJGdnkXOulI1W",
+            "https://lh3.googleusercontent.com/d/17PhiY4E3FY3Z2jUI03Nw4yXwWBtwBWyr",
+            "https://lh3.googleusercontent.com/d/11JwKqOSXSmS7kaFKdFU5o07f6NdSOuef"
+        ]
+    },
+    {
+        "id": 1768691404853,
+        "cat": "sony_console",
+        "titulo": "Jogos de PS2",
+        "preco": "300,00",
+        "desc": "Pacote de 37 jogos repro de playstation 2, gravados em midia printable, pode ser impresso a arte original dos dvd's para ficar semelhante aos originais.\n\nLista de Jogos:\n\n1. Bully\n2. Burnout\n3. Burnout 2 Point of Impact\n4. Burnout 3 Takedown\n5. Burnout Revenge\n6. Call of Duty 2 Big Red One\n7. Call of Duty 3\n8. Call of Duty World at War Final Fronts\n9. Destroy All Humans!\n10. Destroy All Humans! 2\n12. Disney-Pixar The Incredibles\n13. Driv3r\n14. Driver Parallel Lines\n15. God of War\n16. God of War II\n17. Gran Turismo 3\n18. Gran Turismo 4\n19. Grand Theft Auto III\n20. Grand Theft Auto Vice City\n21. Grand Theft Auto San Andreas\n22. Guitar Hero\n23. Guitar Hero II\n24. Guitar Hero III Legends of Rock\n25. Hitman 2 Silent Assassin\n26. Hitman Contracts\n27. Hitman Blood Money\n28. Need for Speed Underground\n29. Need for Speed Underground 2\n30. Resident Evil 4\n31. Tomb Raider Underworld\n32. Tony Hawk's Undeground\n33. Tony Hawk's Undeground 2\n34. Tony Hawk's American Wasteland\n35. Tony Hawk's Downhill Jam\n36. Tony Hawk's Project 8\n37. Tony Hawk's Proving Ground",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/15ASGoQEqy37_0vsmEWjJLsR318luvGmL",
+            "https://lh3.googleusercontent.com/d/1vPApBqKgfW_OKqA2Mrdf1O86nwGMgfSO",
+            "https://lh3.googleusercontent.com/d/1NW275WRUZLOasPj7iilUUFQwbcMmEQ2d",
+            "https://lh3.googleusercontent.com/d/1_q3sFH51sx-o6usIhjJU8A1Lm4ZWQX9R",
+            "https://lh3.googleusercontent.com/d/150v78dBxuV1059p_if-M_hCxM8Kw2wWq",
+            "https://lh3.googleusercontent.com/d/1pPieJbycFCa-1Omize8ugCXgmugLoIMR",
+            "https://lh3.googleusercontent.com/d/1ddmQy_qPhk9OeKL2sfFsWELlW_vfIBrJ",
+            "https://lh3.googleusercontent.com/d/1zwKVBCsjRZfW5dwFGA9fdSl000saZJxk",
+            "https://lh3.googleusercontent.com/d/1h2fEHs_DmxeOCMw08C2uz0l3-OTe0fqB",
+            "https://lh3.googleusercontent.com/d/1Rvk29VWP2SP_ZKV7WCAxKz4lhm3ZhLCg",
+            "https://lh3.googleusercontent.com/d/1_HwC6NUMmwovNRWRzhzHK894YfLc7bqv",
+            "https://lh3.googleusercontent.com/d/1FMndzF9MR_0_h0FFIpWTmT45f8nVt8mX",
+            "https://lh3.googleusercontent.com/d/1JPyCI7T88lNN1OwvCAoVjLHqPnMY_ilr",
+            "https://lh3.googleusercontent.com/d/118brjLYwI9w_iS8VnA9WreZejLZs-yy0",
+            "https://lh3.googleusercontent.com/d/1x7l7JdW7L_P4yh1bdTD0ab1VjJP66NfT"
+        ]
+    },
+    {
+        "id": 1768667273913,
+        "cat": "nintendo_portatil",
+        "titulo": "Game Boy - IPS",
+        "preco": "1.000,00",
+        "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro/colorido\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1ue0AXpA7CQzSYTT4bWWLi2lPxPwFj_GV",
+            "https://lh3.googleusercontent.com/d/1t8nTCRRRB2eviA6dLxq7tkoa5uRne3t8",
+            "https://lh3.googleusercontent.com/d/1yCrMWxIc0vGCz205OAr09wgp0lLTCIfX",
+            "https://lh3.googleusercontent.com/d/14Us9M4K8hexa5jyD_yvf3lUKTcAU__Wd",
+            "https://lh3.googleusercontent.com/d/1m5ZJ0qKQvbD4QdJ6-uWVVuYw6LOcpBnn",
+            "https://lh3.googleusercontent.com/d/1wLgYaJfqpwJNSChGZMWOwHhaGBRc8IwH",
+            "https://lh3.googleusercontent.com/d/1wGD9h_odnf85qh_KgQbs9eo-B_k0rI_l",
+            "https://lh3.googleusercontent.com/d/1tIy9EzGbwSDxwHNO8WSoTNXXm3fnLxo6",
+            "https://lh3.googleusercontent.com/d/1fgG3I__S70SLANTdrQs5rw-SwUIKey3C",
+            "https://lh3.googleusercontent.com/d/1Gu7BjKly1LBC8AOIW0pyQVechc67Kgs3",
+            "https://lh3.googleusercontent.com/d/1EhNKMz01Z8DRs3c1HHD1z-NeIHPLWOr6"
+        ]
+    },
+    {
+        "id": 1768669267481,
+        "cat": "nintendo_portatil",
+        "titulo": "Game Boy Color - IPS",
+        "preco": "900,00",
+        "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1BMyXGhdXYE4iYCwGXLU-yAkX7tQLScIN",
+            "https://lh3.googleusercontent.com/d/1no3mfumtgO8yBtKgeFfIo0Y_ACvSqLVx",
+            "https://lh3.googleusercontent.com/d/1BKCuki6zgNAQVSKqPdQtKm0nhwyOGzW2",
+            "https://lh3.googleusercontent.com/d/1ciS9BVThxF-YVKATu1Dtt3_4y3mgMvNm",
+            "https://lh3.googleusercontent.com/d/1M1DWdczum0jh_J7nD0rCmipGGSYMKJq0",
+            "https://lh3.googleusercontent.com/d/1W92zMqJEhtAvDpmCSfRFpwn99yKeyhAG",
+            "https://lh3.googleusercontent.com/d/1ZOBPfLMZA_EIuZVwjn0-yv5l8uONXqvP",
+            "https://lh3.googleusercontent.com/d/1nHMYR2Cs14qOTmEjXeue9LIhJwUL01Ca",
+            "https://lh3.googleusercontent.com/d/12WTfWV_FQ2LbCbZNz1mzz1U3lA2tfqrZ",
+            "https://lh3.googleusercontent.com/d/1ydWumczuROEbsed7bbgwRZhckhfi988L"
+        ]
+    },
+    {
+        "id": 1768673425979,
+        "cat": "nintendo_portatil",
+        "titulo": "Game Boy Advance - IPS",
+        "preco": "1.200,00",
+        "desc": "Console customizado para oferecer a melhor experiência visual moderna mantendo o hardware original\n\n- Funcionando 100%\n- Display IPS \n- Filtro retro\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1DhPl4yOfwyhGjM4aF3XYcQvavd7Y7fzx",
+            "https://lh3.googleusercontent.com/d/1clHJc4wXTipxe1a2LELsuX_u5UhZywFm",
+            "https://lh3.googleusercontent.com/d/1qii5p7wsD0fB9JK6Cse9S1F6HMFLl6Dp",
+            "https://lh3.googleusercontent.com/d/1wb8skN48DZUXt9rbdgLDI205wbNkch8K",
+            "https://lh3.googleusercontent.com/d/1kPQBQLtKjVmggDDY9LdtuguGm0Zxb0q1",
+            "https://lh3.googleusercontent.com/d/1Ws54bK9OXw-ZoBtZZfnvQL1GneXnVNJA",
+            "https://lh3.googleusercontent.com/d/1Y88yHvTpIRg_3m8p8F2H0uxB4Xf0EMDI",
+            "https://lh3.googleusercontent.com/d/1lcX0jIMkZ1BblsVu-z1G5OtI8a6k_y5z",
+            "https://lh3.googleusercontent.com/d/15iwifIPnGzlCp2-RhCmTCCs3G2YssHyQ",
+            "https://lh3.googleusercontent.com/d/17B77iyVDSgTRfeL5zlZ0AGAi0RpGpchq"
+        ]
+    },
+    {
+        "id": 1768674815140,
+        "cat": "nintendo_portatil",
+        "titulo": "Game Boy Advance SP",
+        "preco": "1.100,00",
+        "desc": "Console restaurado mantendo o hardware original\n\n- Funcionando 100%\n- Display original modelo AGS-101\n- Lente de vidro\n- Carcaça nova\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1Yb-r1LCtlPhw6WmGZdWfT4FVH7PxU_bu",
+            "https://lh3.googleusercontent.com/d/1a__omJCBQmOJZkwj91iYKdmk4YCoWpL-",
+            "https://lh3.googleusercontent.com/d/1xFCniyZGSl04Q-CIw6xTVDqMH4mlLHOR",
+            "https://lh3.googleusercontent.com/d/1LtDQIRl8wNvkb_gZh6sRQAjYQ_uyIubV",
+            "https://lh3.googleusercontent.com/d/1phPtWdNCHyEBMf91ScYRXsUt-BtbSLjh",
+            "https://lh3.googleusercontent.com/d/1Rl4xfQzH0LDeczzvM--B11MavXaAhUht",
+            "https://lh3.googleusercontent.com/d/1BnAr8M-RyWXXQvk_TRgkdtfZgfh3tt3X",
+            "https://lh3.googleusercontent.com/d/11Juj01OVHF_DMNEJ6xiOOGRluy4vJaCD",
+            "https://lh3.googleusercontent.com/d/1lJO9ONbtPPiEQs-NShPNdiaelWan2hDw"
+        ]
+    },
+    {
+        "id": 1768676075959,
+        "cat": "nintendo_portatil",
+        "titulo": "Nintendo DS Lite",
+        "preco": "650,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1BIiEDlvPdZLPBhsZzpYl6qE9tyPE8pwe",
+            "https://lh3.googleusercontent.com/d/1-LlA5GTFigdNiZOslbadMmZDoQWaOtAM",
+            "https://lh3.googleusercontent.com/d/1zRRGIGqX_fTPuXWRw1UfkKGJ22OtbX8Y",
+            "https://lh3.googleusercontent.com/d/13ER_oIvi7WAlf_lCHj1Q2R4aLPW81cGV",
+            "https://lh3.googleusercontent.com/d/1bs5bKOJCP7rHOBevK-AHaJhXkfZgI8wZ",
+            "https://lh3.googleusercontent.com/d/1_R4mPMVlAYaSa4eHrnWIokviRXAq32iV",
+            "https://lh3.googleusercontent.com/d/1xu03-NGxR76zRevM_Kvl3JuqIBO3D8K2",
+            "https://lh3.googleusercontent.com/d/1ZaGtjFxHLPfupIlOxKOFaNnADUM2Dgpu",
+            "https://lh3.googleusercontent.com/d/1nNk-hERcWQXYBr1KSi7AV7y4vC3WvNsW",
+            "https://lh3.googleusercontent.com/d/1eqJekDgnbKl1M9KuJZSir5YY2Rh6ghbn"
+        ]
+    },
+    {
+        "id": 1768677287265,
+        "cat": "nintendo_portatil",
+        "titulo": "Nintendo DSi",
+        "preco": "700,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1_qwO6poz30cSSp-y3JjbwxzAdf3f3VQZ",
+            "https://lh3.googleusercontent.com/d/1cbjsO_rdtJL7uI31BwcuK82NFxcxBkgB",
+            "https://lh3.googleusercontent.com/d/1_W5kgk_Y5L2rt7SQnb4jw-_pVflrlBM0",
+            "https://lh3.googleusercontent.com/d/1V5rGEBQgkjfsk3G4AarJtSnBrMbpdkbM",
+            "https://lh3.googleusercontent.com/d/1UYA9iMgDTqRTKERnQUXPJ_VjwQLSOr4i",
+            "https://lh3.googleusercontent.com/d/1QVKAHub0ZURxLIDunoPYr9eleO_1POVL",
+            "https://lh3.googleusercontent.com/d/1uwDM1JL6MPNvjjfDal3kysKq7K-iMOY4",
+            "https://lh3.googleusercontent.com/d/13uSGLM1nQanYiu-GZ53gKSYkGRQJLRkn",
+            "https://lh3.googleusercontent.com/d/1CqEfSyOO3lQloJeVdacd6r-Buqe-2qvc",
+            "https://lh3.googleusercontent.com/d/11ekjSWKGPEVo8GdlEtZ1T9WOBPcZ5Hnj"
+        ]
+    },
+    {
+        "id": 1768678226639,
+        "cat": "nintendo_portatil",
+        "titulo": "Nintendo 3DS",
+        "preco": "1.000,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Displays originais\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original 110v\n- Console desbloqueado com cartão SD de 16 GB",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1mVQ32WtmLN5vr78BRDkKokQCy1p_FjMV",
+            "https://lh3.googleusercontent.com/d/1y36XNHcvZmnVrLRfKjTZU5dDQNynGD-J",
+            "https://lh3.googleusercontent.com/d/1VaF3TQUs1ZVdTkjePIGELSHCb8VtC293",
+            "https://lh3.googleusercontent.com/d/1_wiValBz--hHnr0pPGRR_-zTL3JsOMLb",
+            "https://lh3.googleusercontent.com/d/115fANPulP5EqHjzJnimidpPGGgWFnBwz",
+            "https://lh3.googleusercontent.com/d/12OacmibU8bExgy4N7BXz8MpykUnFlMY6",
+            "https://lh3.googleusercontent.com/d/18kUXPE4rm6TbQac2Up9J45YB8bGpRsOX",
+            "https://lh3.googleusercontent.com/d/1uWqeUK3dlFhe2YfoIpJDSt3GwP98CV-3",
+            "https://lh3.googleusercontent.com/d/1dGpfLAYauLcbAKMn2x-UNcKY4Lwsh3dT"
+        ]
+    },
+    {
+        "id": 1768676350526,
+        "cat": "nintendo_portatil",
+        "titulo": "Everdrive GB/GBC",
+        "preco": "200,00",
+        "desc": "Roda jogos de Game Boy e Game Boy Color, acompanha cartão SD de 8 GB\n\nCompatível com Game Boy, Game Boy Color, Game Boy Pocket, Game Boy Light, Game Boy Advance e Game Boy Advance SP\n",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1ePS9VNRdGq5P7LDQXPe55WNqGcBYH8Zf",
+            "https://lh3.googleusercontent.com/d/16j6xIB165uPH8mwax7Jh87SFmUfgkJbm",
+            "https://lh3.googleusercontent.com/d/1_13QoTeq41mAnUGBEO0qXaf8bNnoaGH5",
+            "https://lh3.googleusercontent.com/d/1oOQxD2j7mJ4tKkoGbIGy6qRpy_A8ZHDF",
+            "https://lh3.googleusercontent.com/d/1kku0JehOQOhZKtcQKfFKMdejmOLPHs7C",
+            "https://lh3.googleusercontent.com/d/1-CudQPWIzyaDPpgx_pUOflU77QNRwbPv"
+        ]
+    },
+    {
+        "id": 1768676557214,
+        "cat": "nintendo_portatil",
+        "titulo": "Jogos de GBA",
+        "preco": "200,00",
+        "desc": "Pacote com 6 cartuchos de Game Boy Advance, cada um acompanha cerca de 20-30 jogos que funcionam perfeitamente, ao contrario dos everdrives que apresentam desempenho ruim.\n\nCompatível com Game Boy Advance, Game Boy Advance SP, Nintendo DS Lite\n\nLista de Jogos:\n\n1. Aladdin\n2. An American Tail: Fievel's Gold Rush\n3. Animaniacs: Lights, Camera, Action!\n4. Avatar: The Legend of Aang\n5. Barbie Groovy Games\n6. Breath of Fire\n7. Breath of Fire II\n8. Cartoon Network Speedway\n9. Castlevania: Aria of Sorrow\n10. Castlevania: Circle of the Moon\n11. Castlevania: Harmony of Dissonance\n12. Contra Advance: The Alien Wars EX\n13. Crash Bandicoot 2: N-Tranced\n14. Crash Bandicoot Purple: Ripto's Rampage\n15. Crash Bandicoot: The Huge Adventure\n16. Crash Nitro Kart\n17. CT Special Forces\n18. DemiKids: Light Version\n19. Digimon Battle Spirit 2\n20. DK: King of Swing\n21. Donkey Kong Country\n22. Donkey Kong Country 2\n23. Donkey Kong Country 3\n24. Double Dragon Advance\n25. Dr. Seuss' The Cat in the Hat\n26. Dragon Ball Z: Buu's Fury\n27. Driver 2 Advance\n28. Driver 3\n29. Dynasty Warriors Advance\n30. Eragon\n31. Fantastic 4: Flame On\n32. FIFA 07\n33. Final Fantasy I & II: Dawn of Souls\n34. Final Fantasy IV Advance\n35. Final Fantasy Tactics Advance\n36. Final Fantasy V Advance\n37. Final Fantasy VI Advance\n38. Final Fight One\n39. Finding Nemo\n40. Finding Nemo: The Continuing Adventures\n41. Ford Racing 3\n42. Ghost Rider\n43. Golden Sun\n44. Golden Sun: The Lost Age\n45. Gremlins: Stripe vs Gizmo\n46. Gundam SEED: Battle Assault\n47. Harvest Moon: More Friends of Mineral Town\n48. Ice Age\n49. International Superstar Soccer\n50. Jimmy Neutron: Boy Genius\n51. Jurassic Park III: Park Builder\n52. Kingdom Hearts: Chain of Memories\n53. Kirby & The Amazing Mirror\n54. Kirby: Nightmare in Dream Land\n55. Lady Sia\n56. LEGO Knights' Kingdom\n57. Mario & Luigi: Superstar Saga\n58. Mario Kart: Super Circuit\n59. Mario Party Advance\n60. Mario vs. Donkey Kong\n61. Max Payne\n62. Medabots AX: Metabee Version\n63. Mega Man Battle Network 4: Blue Moon\n64. Mega Man Battle Network 5: Team ProtoMan\n65. Mega Man Zero\n66. Mega Man Zero 2\n67. Mega Man Zero 3\n68. Metal Slug Advance\n69. Metroid Fusion\n70. Metroid: Zero Mission\n71. Midnight Club: Street Racing\n72. Midway's Greatest Arcade Hits\n73. Monsters, Inc.\n74. Moto Racer Advance\n75. MotoGP\n76. Naruto: Ninja Council\n77. NBA Jam 2002\n78. Oriental Blue: Ao no Tengai\n79. Planet of the Apes\n80. Pokémon AshGray\n81. Pokémon Emerald\n82. Pokémon FireRed\n83. Pokémon LeafGreen\n84. Pokémon Ruby\n85. Pokémon Sapphire\n86. Popeye: Rush for Spinach\n87. Power Rangers Dino Thunder\n88. Power Rangers Ninja Storm\n89. R-Type III: The Third Lightning\n90. Road Rash: Jailbreak\n91. Scooby-Doo and the Cyber Chase\n92. Shining Soul II\n93. Shrek the Third\n94. Soccer Kid\n95. Sonic Advance\n96. Sonic Advance 2\n97. Sonic Advance 3\n98. Sonic The Hedgehog Genesis\n99. Spider-Man\n100. Spider-Man 2\n101. Spider-Man 3\n102. Spider-Man 4\n103. Spider-Man: Battle for New York\n104. Spider-Man: Mysterio's Menace\n105. Strike Force Hydra\n106. Super Contra 2014\n107. Super Dropzone\n108. Super Mario Advance\n109. Super Mario Advance 2\n110. Super Mario Advance 3\n111. Super Mario Advance 4\n112. Super Mario Ball\n113. Superman: Countdown to Apokolips\n114. Sword of Mana\n115. Tarzan: Return to the Jungle\n116. Teenage Mutant Ninja Turtles\n117. Teenage Mutant Ninja Turtles 2: Battle Nexus\n118. The Incredibles: Rise of the Underminer\n119. The Invincible Iron Man\n120. The Land Before Time\n121. The Legend of Zelda: A Link to the Past & Four Swords\n122. The Legend of Zelda: The Minish Cap\n123. Tomb Raider: The Prophecy\n124. Ultimate Spider-Man\n125. World Tennis Stars\n126. WWE Road to WrestleMania X8\n127. X2: Wolverine's Revenge\n128. X-Men: Reign of Apocalypse\n129. X-Men: The Official Game",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1uPh0a4EMgyYmUJVtIr3RS47KdqFwlBsT",
+            "https://lh3.googleusercontent.com/d/12daIXZJsIKdsPMOlZYSG-_uTwUmcGCV2",
+            "https://lh3.googleusercontent.com/d/16xhgnIs5dJgpbAutTtGo0A1y68Wugdl8",
+            "https://lh3.googleusercontent.com/d/1aEEt4522bof4vYwT2Mj3iTdGh0li2i4b",
+            "https://lh3.googleusercontent.com/d/1sNfwAZJgPS22b2ZDCpKs47gIlesLzcpV",
+            "https://lh3.googleusercontent.com/d/1MuCZZ7wA_M8iFtBZyYheeel5DX04apQg",
+            "https://lh3.googleusercontent.com/d/1Oc0tkS0ADm7xwLA4gbmDz-QmF6KcXSfL"
+        ]
+    },
+    {
+        "id": 1768678880317,
+        "cat": "nintendo_portatil",
+        "titulo": "R4 RTS Lite",
+        "preco": "150,00",
+        "desc": "Roda jogos de Nintendo DS e DSi, acompanha cartão SD de 4 GB\n\nCompatível com Nintendo DS, DS Lite, DSi, 3DS e 2DS",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1KWtrf7eHGsHv_xJL-su6fo8u4Gf9SpdA",
+            "https://lh3.googleusercontent.com/d/1Sa3Re5nqSvz9hfMrAfQIDmNC4CbXvFpo",
+            "https://lh3.googleusercontent.com/d/1QmZQ2oAixDOtdw1yhBNzuUuJk4mqM7Zq",
+            "https://lh3.googleusercontent.com/d/1FNRwdqnTtTzz3K9hLilNY5C7mLtWnUof",
+            "https://lh3.googleusercontent.com/d/13tltzGJmjGzeantMY0mIiBkYk-lehyp0"
+        ]
+    },
+    {
+        "id": 1768684627844,
+        "cat": "nintendo_console",
+        "titulo": "Nintendo",
+        "preco": "850,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles, cabo de vídeo e fonte paralelos",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1DDLYKYrXEhPTeKmwRqjacg2FTEuuEw1r",
+            "https://lh3.googleusercontent.com/d/18Tvusek5R2xzdgBLRGeOzp4EPF_e568G",
+            "https://lh3.googleusercontent.com/d/1a8YKzqvfNU7VU3b5E9KbygVJ8NJzQ76A",
+            "https://lh3.googleusercontent.com/d/1H2RwPnDqxE_exmJs2_WVHzNMAdok3Xt_",
+            "https://lh3.googleusercontent.com/d/1UodqsEktsJDWNWgRgugMWOgWCJ99uUf_",
+            "https://lh3.googleusercontent.com/d/1G0TYjiwndcGN9DIjA2JT-6cQiA0ufR0N",
+            "https://lh3.googleusercontent.com/d/1S2rUjFwWZ6MNWNyGurhJs6EHXDoJ7Cfd",
+            "https://lh3.googleusercontent.com/d/1F2atITougygv0RPQTV7jFwmNrZ_6pUk6",
+            "https://lh3.googleusercontent.com/d/1jjB9aGPgd25htTB4rVKB0YT93HUcROEv",
+            "https://lh3.googleusercontent.com/d/1kJ1gbfHBgD5PmMG1FVhkKp2q1ucroExK",
+            "https://lh3.googleusercontent.com/d/177ddg1NCh8Eq7q0GTRo8MMTyd5zqOdUM",
+            "https://lh3.googleusercontent.com/d/1iS98IsbAAOz0k9PxKv_pZYJ0kEFwClBT",
+            "https://lh3.googleusercontent.com/d/1YxPkkoukyQWH6fROiUkJmX8qdz3TYEd4",
+            "https://lh3.googleusercontent.com/d/1ulWypY1YHakxbF-sC2CtDIllkI3MFA7V",
+            "https://lh3.googleusercontent.com/d/1yI5Dh9TABtZM3wLRc3MYeJ2Jb23NQOVw"
+        ]
+    },
+    {
+        "id": 1768687810769,
+        "cat": "nintendo_console",
+        "titulo": "Super Nintendo",
+        "preco": "650,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original pintada\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles e fonte bivolt originais\n",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1ozJGJYCKrdWwy1JfG-V3WbuRe1sAcqma",
+            "https://lh3.googleusercontent.com/d/1Hjm6qbUT9aqWL-7Qdu5sVwuwHetz04Lf",
+            "https://lh3.googleusercontent.com/d/12SVxjqxObp6Ksjyt5baFPwnVyN4y2KTr",
+            "https://lh3.googleusercontent.com/d/1Hngci7oRRapCPJNG3PNc3p2kvx3E_2oy",
+            "https://lh3.googleusercontent.com/d/1-I495-horHV_vqligXocV6ekxOpLnXkQ",
+            "https://lh3.googleusercontent.com/d/1CpVuWBbPgpgp7q-il0e7GAdm-0-UZ9b0",
+            "https://lh3.googleusercontent.com/d/1h3G2vadWALO-nBWxPyh3Vk1QOcKm0zmw",
+            "https://lh3.googleusercontent.com/d/1UMbiQZiHqFOGW0ggMNpMyDAThliMU1Hf",
+            "https://lh3.googleusercontent.com/d/1PJeYCR5bZZCEq9EbiuYFdPzqVJM-MDjo",
+            "https://lh3.googleusercontent.com/d/1eQmAq8iPkvKJa7S5I1krsie5mjE7vwcz",
+            "https://lh3.googleusercontent.com/d/1Opf9od840VUnVswv2Kk91P1gne7aLE-p",
+            "https://lh3.googleusercontent.com/d/1QZxsEIcwQibLNi-HckoKEZql67GXadda",
+            "https://lh3.googleusercontent.com/d/1d4u2n5z9unWKe1vgPf9ss6PG763vguCo",
+            "https://lh3.googleusercontent.com/d/1OiXBtU3C6TjiXg49wGWmJLSJPx8cIb0n",
+            "https://lh3.googleusercontent.com/d/1KF5bGkxOtPtxYDE3nMrmgXBr4ZFZ6bAp",
+            "https://lh3.googleusercontent.com/d/1anzcsFXNuuGlk4AOC6z_5OutD_SfROLW",
+            "https://lh3.googleusercontent.com/d/1gtO9MdlTC69fr1U6lZuJTsN33JgE8lD3",
+            "https://lh3.googleusercontent.com/d/1TpIq-IlFQDlwSjzkpdj-9GzN5SVPbwek"
+        ]
+    },
+    {
+        "id": 1768687822768,
+        "cat": "nintendo_console",
+        "titulo": "Nintendo 64",
+        "preco": "750,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Carcaça original\n- Adesivos novos\n- Higienizado\n- Contatos limpos\n- Controles originais com analógicos novos zerados\n- Fonte original bivolt",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1vJs9e8VxVSNxS6pMwC6yiWwvAQG12EJk",
+            "https://lh3.googleusercontent.com/d/1e_s49JTpq6tUCHVXGWkLMghJkwAtx55F",
+            "https://lh3.googleusercontent.com/d/1babc1xeWcXL8Fx_zkflmIwOlD54sCdcA",
+            "https://lh3.googleusercontent.com/d/1hD56i3M8wGwfIUaiYs-rtfnnfWIhjQgT",
+            "https://lh3.googleusercontent.com/d/1sARGMpiO9QSHBJJdliSpMtm0QdBxsLOe",
+            "https://lh3.googleusercontent.com/d/1lc9OhQcVRMRlNs5XMnvbAFVmG69gPh7M",
+            "https://lh3.googleusercontent.com/d/12uZj_YkXFXjNmHP29UI7UByqlvL4RybT",
+            "https://lh3.googleusercontent.com/d/1E9gEHT1SrsqILpIFT_0zqaEk17ZvXGfl",
+            "https://lh3.googleusercontent.com/d/1wJMD_lssIkF3YTYsFpetboEieFZUJN3O",
+            "https://lh3.googleusercontent.com/d/1jHem9Cbt_k13Pi6t-lZbJ3rWIWf2A9sX",
+            "https://lh3.googleusercontent.com/d/1xh5P8gyf43D53ux_ujtOPUdsIHOc6kfF",
+            "https://lh3.googleusercontent.com/d/19CCzAyUm0H6cVbkM0IrOaKsaKxJ0kXif",
+            "https://lh3.googleusercontent.com/d/1h1pIM_bJfp4SJwPRQ2R3tc_GxvYeYTKs",
+            "https://lh3.googleusercontent.com/d/1Gxmbu1MwMDbu0a2-VK23ELAU5rTiWs1T",
+            "https://lh3.googleusercontent.com/d/1yVjP-9t-jORFpi09h1iGSlxpj1D2rL-j",
+            "https://lh3.googleusercontent.com/d/1C95VAygiG1qv_SyivrLVxWEamFsjPbnj"
+        ]
+    },
+    {
+        "id": 1768687840149,
+        "cat": "nintendo_console",
+        "titulo": "Everdrive NES",
+        "preco": "400,00",
+        "desc": "Acompanha cartão SD de 8 GB",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1asZtlPSNiuKCKacRF60T9Ktc_4TjO1VH",
+            "https://lh3.googleusercontent.com/d/1lPQqUXt5nBgHI4QTnnM_eukUK0HVVLpC",
+            "https://lh3.googleusercontent.com/d/10XN8EoKcnJQ9rJpmumSRuT0yDusM3TJk"
+        ]
+    },
+    {
+        "id": 1768687846366,
+        "cat": "nintendo_console",
+        "titulo": "Everdrive SNES",
+        "preco": "250,00",
+        "desc": "Acompanha cartão SD de 8 GB",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1SLGWEI1BpVi5em9O2IOkB6C9tS_6DM20",
+            "https://lh3.googleusercontent.com/d/1pW6kxLPB8eFehyG9yKHyoeuxS9FNuIs1",
+            "https://lh3.googleusercontent.com/d/1fqblijyxJnu_58cf30g3V8y1__p6QaeE"
+        ]
+    },
+    {
+        "id": 1768687846620,
+        "cat": "nintendo_console",
+        "titulo": "Everdrive N64",
+        "preco": "450,00",
+        "desc": "Acompanha cartão SD de 16 GB",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/18VVSTGvAGmGYqVLnb2-rxE8UYqrUVWn1",
+            "https://lh3.googleusercontent.com/d/1ljpAt65MxSWjwF4mDEeibojo4ffwMjGs",
+            "https://lh3.googleusercontent.com/d/1Z5Y54Ro80ycsJduFB44WgvC0B99atjbv"
+        ]
+    },
+    {
+        "id": 1768679504132,
+        "cat": "sony_portatil",
+        "titulo": "PSP 3000",
+        "preco": "500,00",
+        "desc": "Console restaurado mantendo o hardware original\n\n- Funcionando\n- Display apresenta uma linha de pixel queimado\n- Sem bateria\n- Carcaça nova\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original bivolt\n- Console desbloqueado com cartão SD de 64 GB",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1u3Ugo7B3NS0_QV831no6l-a-ka7r1kq4",
+            "https://lh3.googleusercontent.com/d/1gdNV1ibut_Q-I2ymBF9WKozBAOi8XCaf",
+            "https://lh3.googleusercontent.com/d/1PwEfO6zhw1RLCD0ryc_a9yQCK0YvnToY",
+            "https://lh3.googleusercontent.com/d/1P6_VK5DkJh8udb5mHVXqQgiuVjfGguPz",
+            "https://lh3.googleusercontent.com/d/17ilrOYZBYNFc9LvjT3m62IOXla2qfQS7",
+            "https://lh3.googleusercontent.com/d/1jpjYhlFuLGCQEjbEzRmwp2aYMNiUI22i",
+            "https://lh3.googleusercontent.com/d/1I4gaSV2G0msrLLb9zvlmTzVO0OKLmNOn",
+            "https://lh3.googleusercontent.com/d/1giO5yB0QvHYS1lrvUc7a6MbWtLc4JNWe",
+            "https://lh3.googleusercontent.com/d/140Xiec_5jwd-XmaorIukCMUIwdm_sRin",
+            "https://lh3.googleusercontent.com/d/1jsrVaWSTGtnZmqusKRVLKnJDnJVDovUp",
+            "https://lh3.googleusercontent.com/d/1KQu2DpLKnVHMLm07PjL7-5HSOuAfbkGn",
+            "https://lh3.googleusercontent.com/d/1doDWSK_16BhfJvFDL30eVzOWWUrY5RI7"
+        ]
+    },
+    {
+        "id": 1768680532779,
+        "cat": "sony_portatil",
+        "titulo": "PSP Go",
+        "preco": "900,00",
+        "desc": "Console original\n\n- Funcionando 100%\n- Display original\n- Carcaça original\n- Higienizado\n- Contatos limpos\n- Acompanha carregador original bivolt\n- Console desbloqueado",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1lhAIf5vp1_VHj9M-s8BslzdWv2oFHZZV",
+            "https://lh3.googleusercontent.com/d/1qBHqcN_VND3qGUomUQGtJKkYrzM8SdA0",
+            "https://lh3.googleusercontent.com/d/1-bZ1Q9-wGNPVvHODry2jJ9EF9IkZVYrR",
+            "https://lh3.googleusercontent.com/d/1X6BdqDYeBVCAXbaVr0YCwo_PjGXj1hYp",
+            "https://lh3.googleusercontent.com/d/1QBBB6asn9tBGeElcQQzc6Gzvby9o7d0k",
+            "https://lh3.googleusercontent.com/d/1MUBWGGZ17Sy_5NHXTnEErP0IFU8qLvu_",
+            "https://lh3.googleusercontent.com/d/1UX4Lg9xyMUkMPOcubM0Xnqjk4tnbASNn",
+            "https://lh3.googleusercontent.com/d/1inAg7IadOc3XQXulH-PPHfrdhL2YiA4E",
+            "https://lh3.googleusercontent.com/d/1K3DiOZh4Yf7ViGnj9lWwFHGbV_u0lLZU",
+            "https://lh3.googleusercontent.com/d/15ukds9RvGh3THlsUC8qrttZlOhfvDeHs",
+            "https://lh3.googleusercontent.com/d/1SjKNNktAklQl5JpukAfnNuP1DjD9BTHU",
+            "https://lh3.googleusercontent.com/d/1Dg_lbgB0cDxsIOO5Y1EtAXhaUGGAEnmm"
+        ]
+    },
+    {
+        "id": 1768700472095,
+        "cat": "sony_console",
+        "titulo": "Jogos de PS3",
+        "preco": "350,00",
+        "desc": "Pacote de 9 jogos originais de playstation 3. Os jogos estão em estado de novo e acompnham manuais.\n\nLista de Jogos:\n\n1. Dead Island\n2. Gran Turismo 5 Prologue\n3. Gran Turismo 6\n4. Grand Theft Auto IV\n5. Grand Theft Auto V\n6. MotorStorm\n7. Resident Evil 5\n8. Skate 3\n9. Sonic The Hedgehog",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1BMXc6liyVoW82uJVO0TSXR-xQRx_eYQH",
+            "https://lh3.googleusercontent.com/d/1gc1hsVMl0sHJIEYyNDvz-CRG6KtzyDD3",
+            "https://lh3.googleusercontent.com/d/1GrE44q96KZSb5hp6fQtmKj8VvXcGbku5",
+            "https://lh3.googleusercontent.com/d/1U4gKlTkSvp2TAkNx66qT0xcTGlkpkUMy",
+            "https://lh3.googleusercontent.com/d/1Lj4kNsrsiKkLhCPu5ErLIkg1QKI8yMwo"
+        ]
+    },
+    {
+        "id": 1768700477297,
+        "cat": "outros",
+        "titulo": "MegaMan PET",
+        "preco": "650,00",
+        "desc": "Aparelho em bom estado, carcaça está impecável, acompanha 8 chips únicos. A pelicula polarizadora precisa ser trocada, escureceu com o tempo.",
+        "imgs": [
+            "https://lh3.googleusercontent.com/d/1s054v2b1FpnpBRaOrE4UAsSDRziYiqdB",
+            "https://lh3.googleusercontent.com/d/1pcDKDRiqRoMQMRJMfkK9JDXtyWwgSTlv",
+            "https://lh3.googleusercontent.com/d/1FyQ7KhgqBWFUbIL-1DxegHTi83cdAF7H"
+        ]
+    }
+];
+    /* DB_PROD_END */
+
+    let modoAdmin = false;
+    let categoriaAtual = 'home';
+    let slideIndexHome = 0;
+    
+    // Estado Modal
+    let currentProdId = null;
+    let modalImgs = [];
+    let modalIdx = 0;
+
+    // Estado DragNDrop
+    let draggedItem = null;
+
+    // Estado Undo/Redo
+    let historyStack = [];
+    let redoStack = [];
+
+    const nomesCat = {
+        'nintendo_console': 'Nintendo Console', 'nintendo_portatil': 'Nintendo Portátil',
+        'sony_console': 'Sony Console', 'sony_portatil': 'Sony Portátil', 'outros': 'Outros'
+    };
+
+    function formatarLinkImagem(url) {
+        if (!url) return "";
+        const regexDrive = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=)|lh3\.googleusercontent\.com\/d\/)([-a-zA-Z0-9_]+)/;
+        const match = url.match(regexDrive);
+        if (match && match[1]) return `https://lh3.googleusercontent.com/d/${match[1]}`;
+        return url;
+    }
+
+    // --- HELPER DE ROLAGEM DE MINIATURA ---
+    function autoScrollThumbs(containerId, activeIdx) {
+        const container = document.getElementById(containerId);
+        if(!container) return;
+        const thumb = container.children[activeIdx];
+        if(thumb) {
+            // Calcula a posição para centralizar a miniatura
+            const scrollLeft = thumb.offsetLeft - (container.clientWidth / 2) + (thumb.clientWidth / 2);
+            container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+        }
+    }
+
+    // --- UNDO / REDO SYSTEM ---
+    function saveState() {
+        if (!modoAdmin) return;
+        const state = {
+            produtos: JSON.parse(JSON.stringify(produtos)),
+            colecaoDados: JSON.parse(JSON.stringify(colecaoDados))
+        };
+        historyStack.push(state);
+        redoStack = []; // Limpa redo se fez nova ação
+        if (historyStack.length > 50) historyStack.shift(); // Limite
+    }
+
+    function undo() {
+        if (historyStack.length === 0) return;
+        const currentState = {
+            produtos: JSON.parse(JSON.stringify(produtos)),
+            colecaoDados: JSON.parse(JSON.stringify(colecaoDados))
+        };
+        redoStack.push(currentState);
+        
+        const prevState = historyStack.pop();
+        produtos = prevState.produtos;
+        colecaoDados = prevState.colecaoDados;
+        
+        refreshView();
+        showToast("Desfeito ↪️");
+    }
+
+    function redo() {
+        if (redoStack.length === 0) return;
+        const currentState = {
+            produtos: JSON.parse(JSON.stringify(produtos)),
+            colecaoDados: JSON.parse(JSON.stringify(colecaoDados))
+        };
+        historyStack.push(currentState);
+        
+        const nextState = redoStack.pop();
+        produtos = nextState.produtos;
+        colecaoDados = nextState.colecaoDados;
+        
+        refreshView();
+        showToast("Refeito ↪️");
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('undo-toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 1500);
+    }
+
+    function refreshView() {
+        if(categoriaAtual === 'home') renderizarHome();
+        else renderizarLoja(categoriaAtual);
+    }
+
+    // Key Listener
+    document.addEventListener('keydown', (e) => {
+        if (!modoAdmin) return;
+        if (e.ctrlKey && e.key === 'z') {
+            e.preventDefault();
+            undo();
+        }
+        if ((e.ctrlKey && e.key === 'y') || (e.ctrlKey && e.shiftKey && e.key === 'Z')) {
+            e.preventDefault();
+            redo();
+        }
+    });
+
+    window.ativar = function() {
+        modoAdmin = true;
+        document.body.classList.add('admin-active');
+        console.log("ADMIN ATIVADO");
+        alert("Modo Admin Ativado! (Use Ctrl+Z para desfazer)");
+        refreshView();
+    }
+
+    function navegar(cat, btn) {
+        categoriaAtual = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('home-view').style.display = (cat === 'home') ? 'block' : 'none';
+        document.getElementById('store-view').style.display = (cat !== 'home') ? 'block' : 'none';
+        refreshView();
+    }
+
+    // --- RENDERIZAR HOME ---
+    function renderizarHome() {
+        const priceEl = document.getElementById('home-price-txt');
+        const oldPriceEl = document.getElementById('home-old-price-txt');
+        const itensEl = document.getElementById('home-itens-txt');
+        const descEl = document.getElementById('home-desc-txt');
+        const adminControls = document.getElementById('home-admin-controls');
+        const thumbStrip = document.getElementById('home-thumb-strip');
+
+        priceEl.innerText = colecaoDados.precoTotal;
+        oldPriceEl.innerText = colecaoDados.precoOriginal || "0,00";
+        itensEl.innerHTML = colecaoDados.itensInclusos;
+
+        const slides = colecaoDados.slides;
+        if(slides.length === 0) slides.push({img:"", desc:""});
+
+        if(slideIndexHome >= slides.length) slideIndexHome = 0;
+        if(slideIndexHome < 0) slideIndexHome = slides.length - 1;
+        
+        document.getElementById('home-img-display').src = formatarLinkImagem(slides[slideIndexHome].img);
+        descEl.innerText = slides[slideIndexHome].desc;
+
+        thumbStrip.innerHTML = "";
+        slides.forEach((slide, idx) => {
+            const t = document.createElement('img');
+            t.className = `thumb-img ${idx === slideIndexHome ? 'active' : ''}`;
+            t.src = formatarLinkImagem(slide.img);
+            t.onclick = () => { slideIndexHome = idx; renderizarHome(); };
+            thumbStrip.appendChild(t);
+        });
+
+        // Rolar automaticamente para a miniatura ativa
+        autoScrollThumbs('home-thumb-strip', slideIndexHome);
+
+        if(modoAdmin) {
+            document.getElementById('admin-tip').style.display = 'block';
+            adminControls.style.display = 'flex';
+            
+            // Edição com SaveState no Focus
+            descEl.setAttribute("contenteditable", "true");
+            descEl.onfocus = saveState;
+            descEl.onblur = function() { colecaoDados.slides[slideIndexHome].desc = descEl.innerText; };
+            
+            priceEl.setAttribute("contenteditable", "true");
+            priceEl.onfocus = saveState;
+            priceEl.onblur = function() { colecaoDados.precoTotal = this.innerText; atualizarZapHome(); };
+            
+            oldPriceEl.setAttribute("contenteditable", "true");
+            oldPriceEl.onfocus = saveState;
+            oldPriceEl.onblur = function() { colecaoDados.precoOriginal = this.innerText; };
+            
+			itensEl.setAttribute("contenteditable", "true");
+			itensEl.onfocus = saveState;
+			itensEl.onblur = function() { colecaoDados.itensInclusos = this.innerHTML; };
+        } else {
+            document.getElementById('admin-tip').style.display = 'none';
+            adminControls.style.display = 'none';
+            descEl.removeAttribute("contenteditable");
+            priceEl.removeAttribute("contenteditable");
+            oldPriceEl.removeAttribute("contenteditable");
+            itensEl.removeAttribute("contenteditable");
+        }
+        
+        atualizarZapHome();
+    }
+
+    function atualizarZapHome() {
+        const msg = `Olá! Tenho interesse na coleção completa listada por R$ ${colecaoDados.precoTotal}`;
+        document.getElementById('btnZapHome').href = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function mudarSlideHome(dir) { slideIndexHome += dir; renderizarHome(); }
+    
+    function trocarImagemHome() {
+        saveState();
+        const nova = prompt("Link da imagem:", colecaoDados.slides[slideIndexHome].img);
+        if(nova) { colecaoDados.slides[slideIndexHome].img = formatarLinkImagem(nova); renderizarHome(); }
+        else historyStack.pop();
+    }
+    function moverSlideHomePos(dir) {
+        saveState();
+        const novoIdx = slideIndexHome + dir;
+        if(novoIdx < 0 || novoIdx >= colecaoDados.slides.length) { historyStack.pop(); return; }
+        const temp = colecaoDados.slides[slideIndexHome];
+        colecaoDados.slides[slideIndexHome] = colecaoDados.slides[novoIdx];
+        colecaoDados.slides[novoIdx] = temp;
+        slideIndexHome = novoIdx;
+        renderizarHome();
+    }
+    function adicionarSlideHome() {
+        saveState();
+        colecaoDados.slides.push({img: "https://via.placeholder.com/800", desc: "Descrição"});
+        slideIndexHome = colecaoDados.slides.length - 1;
+        renderizarHome();
+    }
+    function removerSlideHome() {
+        if(colecaoDados.slides.length <= 1) return alert("Mínimo 1 foto.");
+        if(confirm("Apagar foto?")) {
+            saveState();
+            colecaoDados.slides.splice(slideIndexHome, 1);
+            slideIndexHome = 0;
+            renderizarHome();
+        }
+    }
+
+    // --- LOJA LOGIC ---
+    function renderizarLoja(catFiltro) {
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = "";
+        
+        // 1. Botão Adicionar
+        if(modoAdmin) {
+            const addBtn = document.createElement('div');
+            addBtn.className = 'card card-add-new';
+            addBtn.draggable = false;
+            addBtn.innerHTML = `<span class="plus-icon">➕</span><span style="font-weight:bold; color:#ccc;">NOVO</span>`;
+            addBtn.onclick = () => criarNovoProduto(catFiltro);
+            grid.appendChild(addBtn);
+        }
+
+        // 2. Produtos
+        const lista = produtos.filter(p => p.cat === catFiltro);
+        if(lista.length === 0 && !modoAdmin) {
+            grid.innerHTML = "<div style='grid-column:1/-1; text-align:center; padding:50px; color:#999;'>Vazio.</div>";
+            return;
+        }
+
+        lista.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.setAttribute('data-id', p.id);
+            
+            if(modoAdmin) {
+                card.draggable = true;
+                card.addEventListener('dragstart', (e) => {
+                    draggedItem = card;
+                    setTimeout(() => card.classList.add('dragging'), 0);
+                });
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    draggedItem = null;
+                    salvarOrdemCards();
+                });
+            }
+
+            const capa = p.imgs.length > 0 ? formatarLinkImagem(p.imgs[0]) : '';
+            const imgDisplay = capa ? capa : "https://via.placeholder.com/400?text=Sem+Foto";
+            const isEditable = modoAdmin ? 'contenteditable="true"' : '';
+            const clickHandler = modoAdmin ? 'onclick="event.stopPropagation()"' : '';
+
+            card.innerHTML = `
+                <div class="card-img-wrapper" onclick="abrirModalProduto(${p.id})">
+                    <img src="${imgDisplay}" onerror="this.style.display='none'">
+                    <button class="card-del-btn" onclick="event.stopPropagation(); deletarProduto(${p.id})">🗑️</button>
+                </div>
+                <div class="card-info">
+                    <span class="cat-tag">${nomesCat[p.cat]}</span>
+                    <h3 class="card-title editable-area" ${isEditable} 
+                        onfocus="saveState()"
+                        onblur="atualizarProduto(${p.id}, 'titulo', this.innerText)" 
+                        ${clickHandler}>${p.titulo}</h3>
+                    <div class="price-sm editable-area" ${isEditable} 
+                         onfocus="saveState()"
+                         onblur="atualizarProduto(${p.id}, 'preco', this.innerText)" 
+                         ${clickHandler}>R$ ${p.preco}</div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Eventos de Drop na Grid
+        if(modoAdmin) {
+            grid.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(grid, e.clientX, e.clientY);
+                const draggable = document.querySelector('.dragging');
+                if(!draggable) return;
+
+                // Não faz nada se tentar soltar antes do botão "NOVO"
+                if (afterElement === grid.firstElementChild) {
+                    return;
+                }
+                
+                if (afterElement == null) {
+                    grid.appendChild(draggable);
+                } else {
+                    grid.insertBefore(draggable, afterElement);
+                }
+            });
+        }
+    }
+    
+    function getDragAfterElement(container, x, y) {
+        const draggableElements = [...container.querySelectorAll('.card:not(.dragging):not(.card-add-new)')];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offsetX = x - (box.left + box.width / 2);
+            const offsetY = y - (box.top + box.height / 2);
+            const dist = Math.hypot(offsetX, offsetY);
+            
+            if (closest == null || dist < closest.dist) {
+                return { dist: dist, element: child };
+            } else {
+                return closest;
+            }
+        }, null)?.element;
+    }
+
+    function salvarOrdemCards() {
+        saveState();
+        const grid = document.getElementById('product-grid');
+        const cards = grid.querySelectorAll('.card[data-id]');
+        
+        let novaOrdem = [];
+        cards.forEach(card => {
+            const id = parseInt(card.getAttribute('data-id'));
+            const prod = produtos.find(p => p.id === id);
+            if(prod) novaOrdem.push(prod);
+        });
+        
+        // Mantem produtos de outras categorias
+        const outrosProdutos = produtos.filter(p => p.cat !== categoriaAtual);
+        produtos = [...novaOrdem, ...outrosProdutos];
+    }
+
+    function criarNovoProduto(cat) {
+        saveState();
+        const novo = { id: Date.now(), cat: cat, titulo: "Novo Produto", preco: "0,00", desc: "...", imgs: [] };
+        // Adiciona no final da lista
+        produtos.push(novo); 
+        renderizarLoja(cat);
+    }
+
+    function deletarProduto(id) {
+        if(confirm("Excluir?")) {
+            saveState();
+            produtos = produtos.filter(p => p.id !== id);
+            renderizarLoja(categoriaAtual);
+        }
+    }
+    function atualizarProduto(id, campo, valor) {
+        if(!modoAdmin) return;
+        const p = produtos.find(x => x.id === id);
+        if(p) { if(campo === 'preco') valor = valor.replace('R$','').trim(); p[campo] = valor; }
+    }
+
+
+    // --- MODAL PRODUTO ---
+    function abrirModalProduto(id) {
+        const p = produtos.find(x => x.id === id);
+        if(!p) return;
+        currentProdId = id;
+        modalImgs = p.imgs;
+        modalIdx = 0;
+
+        const titEl = document.getElementById('visualizarTitulo');
+        const preEl = document.getElementById('visualizarPreco');
+        const descEl = document.getElementById('visualizarDesc');
+        const catTxt = document.getElementById('visualizarCat');
+        const catSel = document.getElementById('adminCatSelect');
+        const adminOverlay = document.getElementById('modal-admin-overlay');
+
+        titEl.innerText = p.titulo;
+        preEl.innerText = "R$ " + p.preco;
+        descEl.innerText = p.desc;
+        document.getElementById('btnZapModal').href = `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent('Interesse: ' + p.titulo)}`;
+
+        renderizarModalCarrossel();
+
+        if(modoAdmin) {
+            titEl.setAttribute("contenteditable", "true");
+            titEl.onfocus = saveState;
+            titEl.onblur = function() { atualizarProduto(id, 'titulo', this.innerText); renderizarLoja(categoriaAtual); };
+            
+            preEl.setAttribute("contenteditable", "true");
+            preEl.onfocus = saveState;
+            preEl.onblur = function() { atualizarProduto(id, 'preco', this.innerText.replace('R$ ','')); renderizarLoja(categoriaAtual); };
+            
+            descEl.setAttribute("contenteditable", "true");
+            descEl.onfocus = saveState;
+            descEl.onblur = function() { atualizarProduto(id, 'desc', this.innerText); };
+            
+            catTxt.style.display = 'none'; catSel.style.display = 'block'; catSel.value = p.cat;
+            adminOverlay.style.display = 'flex';
+        } else {
+            titEl.removeAttribute("contenteditable");
+            preEl.removeAttribute("contenteditable");
+            descEl.removeAttribute("contenteditable");
+            catTxt.style.display = 'inline-block'; catTxt.innerText = nomesCat[p.cat]; catSel.style.display = 'none';
+            adminOverlay.style.display = 'none';
+        }
+        document.getElementById('visualizarModal').style.display = 'flex';
+        
+        const modalContent = document.querySelector('.modal-content');
+        if(modalContent) modalContent.scrollTop = 0;
+    }
+
+    function salvarCatModal(newCat) {
+        saveState();
+        const p = produtos.find(x => x.id === currentProdId);
+        if(p) { p.cat = newCat; renderizarLoja(categoriaAtual); }
+    }
+
+    // Modal Admin Img
+    function modalAddImg() {
+        saveState();
+        const link = prompt("Link:");
+        if(link) { 
+            modalImgs.push(formatarLinkImagem(link)); 
+            atualizarProduto(currentProdId, 'imgs', modalImgs); 
+            renderizarModalCarrossel(); 
+            renderizarLoja(categoriaAtual); 
+        } else historyStack.pop();
+    }
+    function modalTrocarImg() {
+        saveState();
+        const link = prompt("Novo Link:", modalImgs[modalIdx]);
+        if(link) { 
+            modalImgs[modalIdx] = formatarLinkImagem(link); 
+            atualizarProduto(currentProdId, 'imgs', modalImgs); 
+            renderizarModalCarrossel(); 
+            renderizarLoja(categoriaAtual); 
+        } else historyStack.pop();
+    }
+    function modalDelImg() {
+        if(modalImgs.length <= 0) return;
+        if(confirm("Remover?")) {
+            saveState();
+            modalImgs.splice(modalIdx, 1);
+            if(modalIdx >= modalImgs.length) modalIdx = Math.max(0, modalImgs.length - 1);
+            atualizarProduto(currentProdId, 'imgs', modalImgs); renderizarModalCarrossel(); renderizarLoja(categoriaAtual);
+        }
+    }
+    function modalMoverImg(dir) {
+        saveState();
+        const novoIdx = modalIdx + dir;
+        if(novoIdx < 0 || novoIdx >= modalImgs.length) { historyStack.pop(); return; }
+        const temp = modalImgs[modalIdx]; modalImgs[modalIdx] = modalImgs[novoIdx]; modalImgs[novoIdx] = temp; modalIdx = novoIdx;
+        atualizarProduto(currentProdId, 'imgs', modalImgs); renderizarModalCarrossel(); renderizarLoja(categoriaAtual);
+    }
+
+    function renderizarModalCarrossel() {
+        const container = document.getElementById('visualizarCarrossel');
+        const thumbStrip = document.getElementById('modal-thumb-strip');
+        const prevBtn = document.getElementById('modal-prev-btn');
+        const nextBtn = document.getElementById('modal-next-btn');
+        
+        container.innerHTML = "";
+        thumbStrip.innerHTML = "";
+
+        if(modalImgs.length === 0) {
+            container.innerHTML = "<div style='color:black; display:flex; justify-content:center; align-items:center; height:100%;'>Sem imagens</div>";
+            prevBtn.style.display = 'none'; nextBtn.style.display = 'none';
+            return;
+        }
+
+        modalImgs.forEach((src, i) => {
+            const img = document.createElement('img');
+            img.src = src;
+            if(i === modalIdx) img.classList.add('active');
+            container.appendChild(img);
+        });
+
+        modalImgs.forEach((src, i) => {
+            const t = document.createElement('img');
+            t.className = `thumb-img ${i === modalIdx ? 'active' : ''}`;
+            t.src = src;
+            t.onclick = () => { modalIdx = i; renderizarModalCarrossel(); };
+            thumbStrip.appendChild(t);
+        });
+
+        // Rolar automaticamente para a miniatura ativa
+        autoScrollThumbs('modal-thumb-strip', modalIdx);
+
+        if(modalImgs.length > 1) {
+            prevBtn.style.display = 'flex';
+            nextBtn.style.display = 'flex';
+        } else {
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+        }
+    }
+
+    function mudarSlideModal(dir) {
+        modalIdx += dir;
+        if(modalIdx >= modalImgs.length) modalIdx = 0;
+        if(modalIdx < 0) modalIdx = modalImgs.length - 1;
+        renderizarModalCarrossel();
+    }
+
+    function fecharModais() {
+        document.getElementById('visualizarModal').style.display = 'none';
+    }
+    function fecharQualquerModal(e) {
+        if(e.target.classList.contains('modal')) fecharModais();
+    }
+
+    function baixarAtualizacao() {
+        const bodyWasAdmin = document.body.classList.contains('admin-active');
+        document.body.classList.remove('admin-active');
+        document.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        
+        let html = document.documentElement.outerHTML;
+        
+        if(bodyWasAdmin) {
+            document.body.classList.add('admin-active');
+            if(categoriaAtual === 'home') renderizarHome(); else renderizarLoja(categoriaAtual);
+        }
+
+        const sanitize = (obj) => JSON.stringify(obj, null, 4);
+        html = html.replace(/\/\* DB_HOME_START \*\/[\s\S]*?\/\* DB_HOME_END \*\//, `/* DB_HOME_START */\n    var colecaoDados = ${sanitize(colecaoDados)};\n    /* DB_HOME_END */`);
+        html = html.replace(/\/\* DB_PROD_START \*\/[\s\S]*?\/\* DB_PROD_END \*\//, `/* DB_PROD_START */\n    var produtos = ${sanitize(produtos)};\n    /* DB_PROD_END */`);
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hour = String(now.getHours()).padStart(2, '0');
+        const minute = String(now.getMinutes()).padStart(2, '0');
+        
+        const filename = `RetroCollection - ${year}-${month}-${day}-${hour}-${minute}.html`;
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    window.addEventListener('load', function() {
+        console.log("Site carregado. Inicializando...");
+        
+        // Verifica qual tela estava ativa no momento de salvar
+        const storeView = document.getElementById('store-view');
+        const homeView = document.getElementById('home-view');
+
+        if(storeView && storeView.style.display !== 'none') {
+            // Se estava na loja, tenta manter a categoria
+            // Se a variável categoriaAtual estiver vazia ou 'home', define um padrão
+            if(!categoriaAtual || categoriaAtual === 'home') categoriaAtual = 'nintendo_console';
+            
+            // Garante que os botões do menu reflitam isso
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            
+            // Tenta achar o botão da categoria atual para marcar
+            const activeBtn = document.querySelector(`.cat-btn[onclick*="'${categoriaAtual}'"]`);
+            if(activeBtn) activeBtn.classList.add('active');
+            
+            renderizarLoja(categoriaAtual);
+        } else {
+            // Se for Home, garante que a Home apareça e renderiza
+            categoriaAtual = 'home';
+            if(homeView) homeView.style.display = 'block';
+            if(storeView) storeView.style.display = 'none';
+            
+            // Força a renderização da Home
+            renderizarHome();
+            
+            // Pequeno "hack" para garantir que a imagem apareça caso o navegador tenha travado
+            setTimeout(() => {
+                const img = document.getElementById('home-img-display');
+                if(img && colecaoDados.slides.length > 0) {
+                    img.src = formatarLinkImagem(colecaoDados.slides[slideIndexHome].img);
+                }
+            }, 100);
+        }
+    });
+</script>
+</body></html>
